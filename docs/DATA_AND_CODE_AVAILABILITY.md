@@ -1,6 +1,6 @@
 # Draft availability statements for the manuscript
 
-Replace the bracketed placeholders once the repository is public and archived. The repository URL assumes the name `chenlinwnu/charls-housing-depression-trajectories`; update if the repository is renamed.
+The repository is public at https://github.com/chenlinwnu/charls-housing-depression-trajectories. Only the Zenodo archive DOI remains to be inserted after minting (the bracketed `[DOI / Zenodo record]` placeholders). Update the repository URL in this file, `README.md` and `CITATION.cff` if the repository is ever renamed.
 
 ## Data availability (English, for submission)
 
@@ -18,8 +18,10 @@ Replace the bracketed placeholders once the repository is public and archived. T
 
 ## Checklist before submission
 
-- [ ] Make the repository public (or keep private and share the link with the editor; a private repository cannot be cited as public code availability).
-- [ ] Create a tagged release `v1.0.0`; mint a Zenodo DOI and insert it above.
-- [ ] Replace the repository placeholder in the manuscript's Code Availability section and the data-version placeholder in Data Availability.
+- [x] Repository is public (https://github.com/chenlinwnu/charls-housing-depression-trajectories).
+- [x] Tagged release `v1.0.0` pushed.
+- [ ] Enable the Zenodo–GitHub integration, archive `v1.0.0`, mint a DOI and insert it above (replacing the two `[DOI / Zenodo record]` placeholders).
+- [x] Filled the Code Availability repository/licence placeholders (repository URL, MIT licence, v1.0.0 tag, LMR-LRT/BLRT statement) and the Data Availability section (CHARLS application URL https://charls.pku.edu.cn and waves 2011/2013/2015; no data-version placeholder remained).
+- [ ] Insert the Zenodo DOI in Code Availability once minted.
 - [ ] Confirm the final repository name and update `CITATION.cff`, `README.md` and this file if renamed.
 - [ ] Remove internal working appendices from the manuscript (figure/style specification and the pre-submission checklist pages).
