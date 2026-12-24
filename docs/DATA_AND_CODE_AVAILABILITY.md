@@ -1,0 +1,25 @@
+# Draft availability statements for the manuscript
+
+Replace the bracketed placeholders once the repository is public and archived. The repository URL assumes the name `chenlinwnu/charls-housing-depression-trajectories`; update if the repository is renamed.
+
+## Data availability (English, for submission)
+
+> The data analysed in this study are available from the China Health and Retirement Longitudinal Study (CHARLS), National School of Development, Peking University (https://charls.pku.edu.cn), to researchers who register and agree to the CHARLS data use agreement. We used the 2011, 2013 and 2015 waves. Because the data use agreement does not permit redistribution of participant-level records, the derived individual-level analysis files cannot be deposited in a public repository; they can be regenerated from the original CHARLS files with the cohort-construction scripts (`upstream/`) and `01_build_master.py` in the accompanying code repository. Aggregate data supporting the findings, including all values plotted in Figs. 1–5 and reported in Tables 1–3, are provided as Source Data files (Table 1–3 Source Data) and in the repository's aggregate results (`results_*.json`, `numbers.json`).
+
+## Code availability (English, for submission)
+
+> All analysis code (Python 3.8.8; NumPy 1.24.4, pandas 2.0.3, SciPy 1.10.1, statsmodels 0.14.1, matplotlib 3.7.5) is available at https://github.com/chenlinwnu/charls-housing-depression-trajectories and archived at [DOI / Zenodo record]. The repository contains the cohort and residential-environment score construction, the latent class growth model implementation, the multinomial logistic and sensitivity models, and the code that generates every figure and table. The Lo–Mendell–Rubin adjusted likelihood-ratio test and the bootstrap likelihood-ratio test were not computed because they require Mplus, for which no licence was available; these statistics are reported as not available in Table 2.
+
+## 中文对照（用于当前中文底稿的 Data / Code Availability 两节）
+
+**数据可得性。** 本研究数据来自中国健康与养老追踪调查（CHARLS，北京大学国家发展研究院，https://charls.pku.edu.cn）2011、2013、2015 年三波。研究者在注册并同意 CHARLS 数据使用协议后可申请获取原始数据；协议不允许再分发个体层记录，故本研究生成的个体层分析文件不放入公共仓库，可用代码仓库中 `upstream/` 的队列构建脚本与 `01_build_master.py` 从原始 CHARLS 文件重建。支持全部图表结论的聚合数据以 Source Data 文件（Table 1–3 Source Data）及仓库中的聚合结果（`results_*.json`、`numbers.json`）提供。
+
+**代码可得性。** 全部分析代码（Python 3.8.8；NumPy 1.24.4、pandas 2.0.3、SciPy 1.10.1、statsmodels 0.14.1、matplotlib 3.7.5）见 https://github.com/chenlinwnu/charls-housing-depression-trajectories，并在 [DOI / Zenodo 归档号] 长期存档；含队列与环境评分构建、潜类别增长模型实现、多项 Logistic 与九项敏感性分析，以及全部图表生成代码。LMR-LRT 与 BLRT 需 Mplus 授权，本机未安装，表 2 中如实标为 NA。
+
+## Checklist before submission
+
+- [ ] Make the repository public (or keep private and share the link with the editor; a private repository cannot be cited as public code availability).
+- [ ] Create a tagged release `v1.0.0`; mint a Zenodo DOI and insert it above.
+- [ ] Replace the repository placeholder in the manuscript's Code Availability section and the data-version placeholder in Data Availability.
+- [ ] Confirm the final repository name and update `CITATION.cff`, `README.md` and this file if renamed.
+- [ ] Remove internal working appendices from the manuscript (figure/style specification and the pre-submission checklist pages).

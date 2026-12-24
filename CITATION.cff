@@ -1,0 +1,43 @@
+cff-version: 1.2.0
+message: "If you use the code or the aggregate results in this repository, please cite this entry and the associated article."
+title: "Residential environmental quality and depressive symptom trajectories among short-sleeping middle-aged and older adults: a CHARLS 2011-2015 prospective cohort study - analysis code"
+abstract: >-
+  Analysis code and aggregate results for a prospective cohort study using the
+  2011, 2013 and 2015 waves of the China Health and Retirement Longitudinal
+  Study (CHARLS). The study builds a household residential environmental
+  quality score (cooking fuel, tap water, building structure), identifies
+  depressive-symptom trajectories over three waves with latent class growth
+  analysis among 1,910 short-sleeping adults without baseline depressive
+  symptoms, and relates baseline environmental quality to trajectory-class
+  membership with multinomial logistic regression, exploratory interactions
+  and nine pre-specified sensitivity analyses. Individual-level CHARLS data
+  are not redistributed; the repository contains analysis code, a data
+  dictionary, aggregate results, figures, tables and source data.
+authors:
+  - family-names: "Han"
+    given-names: "Zhuoji"
+    affiliation: "西北师范大学心理学院，甘肃省行为与心理健康重点实验室"
+  - family-names: "Chen"
+    given-names: "Li"
+    affiliation: "西北师范大学心理学院，甘肃省行为与心理健康重点实验室"
+version: "1.0.0"
+date-released: "2026-12-24"
+license: MIT
+keywords:
+  - CHARLS
+  - residential environment
+  - depressive symptoms
+  - sleep duration
+  - latent class growth analysis
+  - trajectory
+  - cohort study
+references:
+  - type: software
+    title: "Residential environmental quality and depressive symptom trajectories among short-sleeping middle-aged and older adults (analysis code)"
+    authors:
+      - family-names: "Han"
+        given-names: "Zhuoji"
+      - family-names: "Chen"
+        given-names: "Li"
+    year: 2026
+    notes: "Manuscript in preparation for Nature Communications; code archived on GitHub"

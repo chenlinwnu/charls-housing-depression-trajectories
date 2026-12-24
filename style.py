@@ -1,0 +1,69 @@
+# -*- coding: utf-8 -*-
+"""Shared plotting style: Nature Communications submission specification."""
+import matplotlib
+matplotlib.use("Agg")
+import matplotlib.pyplot as plt
+
+# 180 mm double column, 88 mm single column
+MM = 1 / 25.4
+W2 = 180 * MM
+W1 = 88 * MM
+
+# Okabe-Ito colour-blind safe palette
+BLUE = "#0072B2"
+SKY = "#56B4E9"
+ORANGE = "#E69F00"
+VERMILLION = "#D55E00"
+GREEN = "#009E73"
+GREY = "#9E9E9E"
+LGREY = "#D9D9D9"
+BLACK = "#1A1A1A"
+
+# trajectory classes (consistent in every figure)
+C1 = BLUE       # low-decreasing
+C2 = "#93A9B8"  # stable-moderate (blue-grey)
+C3 = ORANGE     # rising-high
+CLS = [C1, C2, C3]
+CLS_LAB = ["Low-decreasing", "Stable-moderate", "Rising-high"]
+
+# environmental quality strata
+ENV = {"Poor": "#A6611A", "Middle": "#DFC27D", "Good": "#018571"}
+ENV_ORDER = ["Poor", "Middle", "Good"]
+
+
+def setup():
+    plt.rcParams.update({
+        "font.family": "Arial",
+        "font.size": 6.5,
+        "axes.labelsize": 6.5,
+        "axes.titlesize": 7,
+        "xtick.labelsize": 6,
+        "ytick.labelsize": 6,
+        "legend.fontsize": 6,
+        "axes.linewidth": 0.6,
+        "xtick.major.width": 0.6,
+        "ytick.major.width": 0.6,
+        "xtick.major.size": 2.5,
+        "ytick.major.size": 2.5,
+        "axes.spines.top": False,
+        "axes.spines.right": False,
+        "pdf.fonttype": 42,
+        "ps.fonttype": 42,
+        "savefig.dpi": 400,
+    })
+
+
+def panel(ax, letter, dx=-0.02, dy=1.02):
+    ax.text(dx, dy, letter, transform=ax.transAxes, fontsize=8, fontweight="bold",
+            va="bottom", ha="left")
+
+
+def save(fig, name):
+    import os
+    here = os.path.dirname(os.path.abspath(__file__))
+    out = os.path.join(here, "figures")
+    os.makedirs(out, exist_ok=True)
+    fig.savefig(os.path.join(out, name + ".pdf"), bbox_inches="tight", pad_inches=0.02)
+    fig.savefig(os.path.join(out, name + ".png"), dpi=600, bbox_inches="tight", pad_inches=0.02)
+    plt.close(fig)
+    return os.path.join(out, name + ".pdf"), os.path.join(out, name + ".png")

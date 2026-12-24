@@ -1,0 +1,36 @@
+# ---------------------------------------------------------------------------
+# Individual-level data (CHARLS-derived). Not redistributed: CHARLS data are
+# available from https://charls.pku.edu.cn under its data use agreement.
+# Rebuild locally with the pipeline (see README / docs/PIPELINE.md).
+# ---------------------------------------------------------------------------
+master2011.csv
+traj_main_posterior.csv
+*_posterior.csv
+
+# Intermediate files produced by upstream/ (all individual-level)
+upstream/cohort_high_risk.csv
+upstream/cohort_with_env.csv
+upstream/cohort_cesd9.csv
+upstream/env_score_2011_household.csv
+upstream/flow.csv
+upstream/*.xlsx
+
+# Local working files / scratch
+_scratch/
+_prev/
+_preview*.pdf
+_to_pdf.py
+*.log
+
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+venv/
+
+# Editors and OS
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
