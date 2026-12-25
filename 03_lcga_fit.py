@@ -105,7 +105,10 @@ def main():
                         n11=int(s.cesd11.notna().sum()), n13=int(s.cesd13.notna().sum()),
                         n15=int(s.cesd15.notna().sum()),
                         dep13=float(s.dep13.mean()), dep15=float(s.dep15.mean()),
-                        pct_ge10_2015=float((s.cesd15 >= 10).mean() * 100),
+                        n_ge10_2015=int((s.cesd15 >= 10).sum()),
+                        pct_ge10_2015=float((s.cesd15.dropna() >= 10).mean() * 100),
+                        n_ge10_2013=int((s.cesd13 >= 10).sum()),
+                        pct_ge10_2013=float((s.cesd13.dropna() >= 10).mean() * 100),
                         mean_prob=float(s.traj_prob.mean())))
     for o in obs:
         print(o)

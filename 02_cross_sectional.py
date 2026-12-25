@@ -50,25 +50,32 @@ def run_outcome(d, y, cov_blocks, extra=None, label=""):
         print("%-32s %-9s per10: OR %.3f (%.3f-%.3f) p=%.4g  n=%d" %
               (label, name, res[name]["env10"]["OR"], res[name]["env10"]["lo"],
                res[name]["env10"]["hi"], res[name]["env10"]["p"], res[name]["_n"]))
-    # categorical env (ref = good) & trend
+    # categorical env (REFERENCE LEVEL = GOOD; dummies are poor-vs-good and middle-vs-good)
     for name, rhs in cov_blocks.items():
-        terms = ["env_diff", "env_mid"] + ([t.strip() for t in rhs.replace("+", " ").split()] if rhs else [])
+        terms = ["env_diff_vs_good", "env_mid_vs_good"] + ([t.strip() for t in rhs.replace("+", " ").split()] if rhs else [])
         dd = d.dropna(subset=[y] + terms + ["communityID"]).copy()
         m = fit_logit(dd, "%s ~ %s" % (y, " + ".join(terms)))
-        res[name + "_cat"] = tidy(m, ["env_diff", "env_mid"])
-        res[name + "_cat"]["_n"] = int(m.nobs)
-        print("%-32s %-9s diff-vs-good OR %.3f (%.3f-%.3f) p=%.4g | mid-vs-good OR %.3f (%.3f-%.3f) p=%.4g | n=%d" %
+        cat = tidy(m, ["env_diff_vs_good", "env_mid_vs_good"])
+        cat["_n"] = int(m.nobs)
+        cat["_reference"] = "good"
+        cat["_contrasts"] = {"env_diff_vs_good": "poor vs good",
+                             "env_mid_vs_good": "middle vs good"}
+        cat["_direction"] = ("OR > 1 means higher odds in the named stratum (poor or middle) "
+                             "than in the good reference stratum")
+        res[name + "_cat"] = cat
+        print("%-32s %-9s poor-vs-good OR %.3f (%.3f-%.3f) p=%.4g | middle-vs-good OR %.3f (%.3f-%.3f) p=%.4g | n=%d" %
               (label, name,
-               res[name + "_cat"]["env_diff"]["OR"], res[name + "_cat"]["env_diff"]["lo"],
-               res[name + "_cat"]["env_diff"]["hi"], res[name + "_cat"]["env_diff"]["p"],
-               res[name + "_cat"]["env_mid"]["OR"], res[name + "_cat"]["env_mid"]["lo"],
-               res[name + "_cat"]["env_mid"]["hi"], res[name + "_cat"]["env_mid"]["p"],
-               res[name + "_cat"]["_n"]))
+               cat["env_diff_vs_good"]["OR"], cat["env_diff_vs_good"]["lo"],
+               cat["env_diff_vs_good"]["hi"], cat["env_diff_vs_good"]["p"],
+               cat["env_mid_vs_good"]["OR"], cat["env_mid_vs_good"]["lo"],
+               cat["env_mid_vs_good"]["hi"], cat["env_mid_vs_good"]["p"], cat["_n"]))
         # trend: env_trend 0/1/2 (good = 2)
         dd2 = d.dropna(subset=[y, "env_trend"] + ([t.strip() for t in rhs.replace("+", " ").split()] if rhs else []) + ["communityID"]).copy()
         m2 = fit_logit(dd2, "%s ~ env_trend%s" % (y, (" + " + rhs) if rhs else ""))
         t = tidy(m2, ["env_trend"])["env_trend"]
         t["_n"] = int(m2.nobs)
+        t["_coding"] = "ordinal trend: poor = 0, middle = 1, good = 2"
+        t["_direction"] = "OR < 1 indicates lower odds per grade towards better environmental quality"
         res[name + "_trend"] = t
         print("%-32s %-9s trend per level OR %.3f (%.3f-%.3f) p=%.4g | n=%d" %
               (label, name, t["OR"], t["lo"], t["hi"], t["p"], t["_n"]))
@@ -86,15 +93,25 @@ def prev_by_env(d, y):
 def main():
     d = pd.read_csv(OUT, dtype={"ID": str, "k": str, "communityID": str})
     # env categorical dummies, ref = good
-    d["env_diff"] = np.where(d["env_level"] == "差", 1.0,
-                             np.where(d["env_level"].notna(), 0.0, np.nan))
-    d["env_mid"] = np.where(d["env_level"] == "中", 1.0,
-                            np.where(d["env_level"].notna(), 0.0, np.nan))
+    # Reference stratum = good ("好"); the two dummies are poor-vs-good and middle-vs-good.
+    d["env_diff_vs_good"] = np.where(d["env_level"] == "差", 1.0,
+                                     np.where(d["env_level"].notna(), 0.0, np.nan))
+    d["env_mid_vs_good"] = np.where(d["env_level"] == "中", 1.0,
+                                    np.where(d["env_level"].notna(), 0.0, np.nan))
     d["short"] = d["sleep_short"]
     d["dep11"] = np.where(d["cesd11"].notna(), (d["cesd11"] >= 10).astype(float), np.nan)
     d["env_sd"] = (d["env_score"] - d["env_score"].mean()) / d["env_score"].std()
 
     out = {}
+    out["_meta"] = {
+        "model_definitions": {
+            "short sleep outcome": {"M1": "crude", "M2": "M1 + age, sex, education, marital status, urban/rural", "M3": "M2 + smoking, drinking, chronic disease count"},
+            "depression outcome": {"M1": "crude", "M2": "M1 + age, sex, education, marital status, urban/rural", "M3": "M2 + smoking, drinking, chronic disease count (NO short sleep)", "M3b": "M3 + short sleep"},
+        },
+        "categorical_exposure_reference": "good",
+        "categorical_contrasts": {"env_diff_vs_good": "poor vs good", "env_mid_vs_good": "middle vs good"},
+        "ordinal_trend_coding": "poor=0, middle=1, good=2",
+    }
 
     # ---------- short sleep (all with valid sleep) ----------
     blocks_s = {"M1": "", "M2": DEMO, "M3": DEMO + " + " + BEH}

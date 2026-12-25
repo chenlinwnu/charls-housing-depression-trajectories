@@ -153,24 +153,29 @@ def attach_followup(base: pd.DataFrame) -> pd.DataFrame:
 
 # ----------------------------------------------------------------------------
 def flow_table(base: pd.DataFrame) -> pd.DataFrame:
+    """Sequential (nested) screening flow: S0 -> S1 -> S2 -> S3 -> S4..S6.
+
+    Each exclusion count is taken among participants surviving the previous step,
+    so the counts are additive by construction: S(k-1) - S(k) = excluded at step k.
+    """
     n0 = len(base)
-    n1 = int(base["sleep_h"].notna().sum())
-    n2 = int(base["cesd11"].notna().sum())
-    n3 = int((base["sleep_h"].notna() & base["cesd11"].notna()).sum())
-    n4 = int(base["cohort_main"].sum())
+    valid_sleep = base["sleep_h"].notna()
+    valid_cesd = base["cesd11"].notna()
+    n1 = int(valid_sleep.sum())                          # S1: sleep duration valid
+    n2 = int((valid_sleep & valid_cesd).sum())           # S2: + CES-D-10 complete
+    n3 = int(base["cohort_main"].sum())                  # S3: short sleep & CES-D<10
     m = base["cohort_main"].eq(1)
-    n5 = int((m & base["cesd13"].notna()).sum())
-    n6 = int((m & base["cesd15"].notna()).sum())
-    n7 = int((m & base["cesd13"].notna() & base["cesd15"].notna()).sum())
+    n4 = int((m & base["cesd13"].notna()).sum())         # S4: 2013 observed
+    n5 = int((m & base["cesd15"].notna()).sum())         # S5: 2015 observed
+    n6 = int((m & base["cesd13"].notna() & base["cesd15"].notna()).sum())  # S6: both
     rows = [
-        ("CHARLS 2011 健康与功能模块全部受访者", n0, None),
-        ("① 睡眠时长(da049)有效", n1, n0 - n1),
-        ("② CES-D-10 十项齐备", n2, n0 - n2),
-        ("③ ①②同时满足（可分析基线样本）", n3, n0 - n3),
-        ("④ 进入高危队列：短睡(<6h) 且 CES-D<10", n4, n3 - n4),
-        ("⑤ 队列中 2013 年 CES-D 可测", n5, n4 - n5),
-        ("⑥ 队列中 2015 年 CES-D 可测", n6, n4 - n6),
-        ("⑦ 三轮齐备（LCGA 完整案例样本）", n7, n4 - n7),
+        ("S0 2011 年基线受访者", n0, None),
+        ("S1 睡眠时长(da049)有效：排除缺失或超出(0,14]小时", n1, n0 - n1),
+        ("S2 S1 中 CES-D-10 十条目齐备：排除未齐备者", n2, n1 - n2),
+        ("S3 S2 中短睡(<6h)且基线 CES-D-10<10：高危队列", n3, n2 - n3),
+        ("S4 队列中 2013 年 CES-D-10 可测", n4, n3 - n4),
+        ("S5 队列中 2015 年 CES-D-10 可测", n5, n3 - n5),
+        ("S6 三轮齐备（描述性完整案例样本，非 LCGA 入选条件）", n6, n3 - n6),
     ]
     return pd.DataFrame(rows, columns=["步骤", "人数", "较上一步减少"])
 

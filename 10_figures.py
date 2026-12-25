@@ -22,14 +22,22 @@ def load(name):
 
 # --------------------------------------------------------------------------
 def fig1():
-    fig = plt.figure(figsize=(S.W2, 128 * S.MM))
+    # Numbers are read from upstream/flow.csv (sequential S0-S6 flow)
+    flow = pd.read_csv(os.path.join(HERE, "upstream", "flow.csv"), encoding="utf-8-sig")
+    N, DROP = {}, {}
+    for _, r in flow.iterrows():
+        step = str(r["步骤"]).strip().split()[0]
+        N[step] = int(r["人数"])
+        DROP[step] = r["较上一步减少"]
+
+    fig = plt.figure(figsize=(S.W2, 154 * S.MM))
     ax = fig.add_axes([0, 0, 1, 1])
     ax.set_xlim(0, 180)
-    ax.set_ylim(23, 150)
+    ax.set_ylim(0, 154)
     ax.axis("off")
 
-    def box(x0, y0, x1, y1, lines, fs=6.0, bold_first=False, fc="white", ec="#333333",
-            lw=0.6, col="center", align="center"):
+    def box(x0, y0, x1, y1, lines, fs=5.9, bold_first=False, fc="white", ec="#333333",
+            lw=0.6, align="center"):
         ax.add_patch(Rectangle((x0, y0), x1 - x0, y1 - y0, fc=fc, ec=ec, lw=lw, zorder=2))
         n = len(lines)
         for i, t in enumerate(lines):
@@ -37,69 +45,84 @@ def fig1():
             xx = (x0 + x1) / 2 if align == "center" else x0 + 2.5
             ax.text(xx, yy, t, ha=align, va="center", fontsize=fs,
                     fontweight=("bold" if (bold_first and i == 0) else "normal"),
-                    color=S.BLACK, zorder=3, linespacing=1.35)
+                    color=S.BLACK, zorder=3, linespacing=1.30)
 
     def arrow(x, y0, y1, lw=0.8):
         ax.add_patch(FancyArrowPatch((x, y0), (x, y1), arrowstyle="-|>", mutation_scale=6,
                                      lw=lw, color="#333333", shrinkA=0, shrinkB=0, zorder=1))
 
     # ---------------- panel a: design timeline ----------------
-    ax.text(0.5, 147, "a", fontsize=8, fontweight="bold", va="top")
+    ax.text(0.5, 153.2, "a", fontsize=8, fontweight="bold", va="top")
     heads = ["2011 Wave 1 (baseline)", "2013 Wave 2", "2015 Wave 3"]
     bodies = [["Environmental quality score", "Sleep duration", "CES-D-10"],
               ["CES-D-10"], ["CES-D-10"]]
     xs = [(6, 58), (68, 110), (120, 174)]
     for (x0, x1), h, b in zip(xs, heads, bodies):
-        box(x0, 116, x1, 144, [h] + b, fs=6.2, bold_first=True,
+        box(x0, 124, x1, 148, [h] + b, fs=6.1, bold_first=True,
             fc="#EAF1F6" if h.startswith("2011") else "white")
     for xa, xb in [(58, 68), (110, 120)]:
-        ax.add_patch(FancyArrowPatch((xa + 0.8, 130), (xb - 0.8, 130), arrowstyle="-|>",
+        ax.add_patch(FancyArrowPatch((xa + 0.8, 136), (xb - 0.8, 136), arrowstyle="-|>",
                                      mutation_scale=6, lw=0.8, color="#333333",
                                      shrinkA=0, shrinkB=0, zorder=1))
-    ax.text(63, 132.6, "2 years", ha="center", fontsize=5.6, style="italic")
-    ax.text(115, 132.6, "2 years", ha="center", fontsize=5.6, style="italic")
+    ax.text(63, 138.5, "2 years", ha="center", fontsize=5.5, style="italic")
+    ax.text(115, 138.5, "2 years", ha="center", fontsize=5.5, style="italic")
 
-    # ---------------- panel b: participant flow ----------------
-    ax.text(0.5, 111, "b", fontsize=8, fontweight="bold", va="top")
+    # ---------------- panel b: sequential participant flow ----------------
+    ax.text(0.5, 121.5, "b", fontsize=8, fontweight="bold", va="top")
 
-    def side(y0, y1, lines, fs=5.7):
+    def side(y0, y1, lines, fs=5.4):
         ax.add_patch(Rectangle((106, y0), 70, y1 - y0, fc="#F7F7F7", ec="#666666", lw=0.5,
                                ls=(0, (2.5, 1.5)), zorder=2))
         n = len(lines)
         for i, t in enumerate(lines):
             yy = y1 - (y1 - y0) * (i + 0.5) / n
-            ax.text(108.5, yy, t, ha="left", va="center", fontsize=fs, color=S.BLACK, zorder=3)
+            ax.text(108.2, yy, t, ha="left", va="center", fontsize=fs, color=S.BLACK, zorder=3)
         ax.plot([98, 106], [(y0 + y1) / 2] * 2, ls=(0, (2.5, 1.5)), lw=0.5, color="#666666", zorder=1)
 
-    box(8, 96, 98, 108, ["CHARLS 2011 baseline respondents", "n = 17,596"], fs=6.1)
-    arrow(53, 95.8, 92.2)
-    side(88, 108, ["Excluded (not mutually exclusive):",
-                   "Sleep duration missing or outside (0, 14] h,  n = 1,525;",
-                   "CES-D-10 not complete,  n = 893;",
-                   "not short sleep or baseline CES-D-10 \u226510,  n = 13,268"])
+    # S0
+    box(8, 106, 98, 116, ["S0  CHARLS 2011 baseline respondents",
+                          "n = {:,}".format(N["S0"])], fs=6.0)
+    arrow(53, 106, 98.2)
+    side(99.0, 105.2, ["S0\u2192S1  Excluded: sleep duration missing",
+                       "or outside (0, 14] h,  n = {:,}".format(int(DROP["S1"]))])
+    # S1
+    box(8, 88, 98, 98, ["S1  Sleep duration valid, (0, 14] h",
+                        "n = {:,}".format(N["S1"])], fs=6.0)
+    arrow(53, 88, 80.2)
+    side(81.0, 87.2, ["S1\u2192S2  Excluded: CES-D-10 not complete",
+                       "(10 items),  n = {:,}".format(int(DROP["S2"]))])
+    # S2
+    box(8, 70, 98, 80, ["S2  CES-D-10 all 10 items complete",
+                        "n = {:,}".format(N["S2"])], fs=6.0)
+    arrow(53, 70, 62.2)
+    side(63.0, 69.2, ["S2\u2192S3  Excluded: not short sleep or",
+                       "baseline CES-D-10 \u226510,  n = {:,}".format(int(DROP["S3"]))])
+    # S3
+    box(8, 52, 98, 62, ["S3  Short sleep (<6 h) and CES-D-10 <10 at baseline",
+                        "High-risk cohort,  n = {:,}".format(N["S3"])], fs=6.0,
+        fc="#EAF1F6")
 
-    box(8, 80, 98, 92, ["Short sleep (<6 h) and CES-D-10 <10 at baseline",
-                        "High-risk cohort,  n = 1,910"], fs=6.1)
-    arrow(53, 79.8, 74.2)
+    # follow-up waves
+    ax.plot([53, 53], [52, 48.2], color="#333333", lw=0.8, zorder=1)
+    ax.plot([30, 76], [48, 48], color="#333333", lw=0.8, zorder=1)
+    arrow(30, 48, 46.2)
+    arrow(76, 48, 46.2)
+    box(8, 36, 52, 46, ["S4  2013 follow-up", "n = {:,}".format(N["S4"])], fs=5.8)
+    box(54, 36, 98, 46, ["S5  2015 follow-up", "n = {:,}".format(N["S5"])], fs=5.8)
+    arrow(30, 36, 32.2)
+    arrow(76, 36, 32.2)
+    box(8, 22, 98, 32, ["S6  Both follow-ups available (complete-case sample)",
+                        "n = {:,}".format(N["S6"])], fs=5.9)
+    side(21.5, 33.5, ["Latent-class growth model (FIML):  n = 1,910",
+                      "Environmental-score models:  n = 1,855",
+                      "poor 487 / middle 439 / good 929"])
 
-    box(8, 62, 52, 74, ["2013 follow-up", "n = 1,460"], fs=5.9)
-    box(54, 62, 98, 74, ["2015 follow-up", "n = 1,405"], fs=5.9)
-    arrow(30, 73.8, 74.1)
-    arrow(76, 73.8, 74.1)
-    arrow(30, 61.8, 56.2)
-    arrow(76, 61.8, 56.2)
-
-    box(8, 44, 98, 56, ["Both follow-up waves available",
-                        "Main analytic sample,  n = 1,193"], fs=6.1)
-    side(44, 56, ["Latent-class growth model (FIML):  n = 1,910",
-                  "Environmental-score models:  n = 1,855",
-                  "poor 487 / middle 439 / good 929"])
-
-    ax.text(0.5, 34,
-            "Screening proceeded in closed steps (S0-S6); exclusion categories are not mutually exclusive\n"
-            "and are therefore not additive. The 1,193 participants with both follow-ups form the complete-case\n"
-            "cohort; the latent-class growth model used all 1,910 respondents with full-information maximum likelihood.",
-            fontsize=5.7, va="top", color="#333333", linespacing=1.5)
+    ax.text(0.5, 19.0,
+            "Screening proceeded sequentially in steps S0\u2013S6; each exclusion count is taken among participants\n"
+            "surviving the previous step (S0\u2192S1 1,525; S1\u2192S2 893; S2\u2192S3 13,268). The 1,193 participants with both\n"
+            "follow-ups form the descriptive complete-case sample; the latent-class growth model used all 1,910\n"
+            "participants through full-information maximum likelihood (FIML).",
+            fontsize=5.5, va="top", color="#333333", linespacing=1.45)
     p1, p2 = S.save(fig, "Figure1")
     return p1, p2
 
@@ -165,41 +188,49 @@ def forest_text(ax, rows, ys, fs=6.0, notes=None, bot=-3.2):
 
 def fig2():
     cr = load("results_cross")
+    # Guard against any future mismatch between the fitted reference level and the labels
+    for outcome in ("short", "dep"):
+        cat = cr[outcome]["M3_cat"]
+        assert cat["_reference"] == "good", cat.get("_reference")
+        assert cat["_contrasts"] == {"env_diff_vs_good": "poor vs good",
+                                     "env_mid_vs_good": "middle vs good"}, cat.get("_contrasts")
     G, B = "#BDBDBD", S.BLUE
 
-    def build(block, prev, panel_rows):
+    def build(block, panel_rows):
         rows = []
-        for lab, key, n, col in panel_rows[:3]:
+        for lab, key, col in panel_rows[:3]:
             r = block[key]["env10"]
-            rows.append(dict(label="%s (%s)" % (lab, n), est=r["OR"], lo=r["lo"], hi=r["hi"],
-                             p=fmt_p(r["p"]), color=col))
+            rows.append(dict(label="%s (n = %s)" % (lab, "{:,}".format(block[key]["_n"])),
+                             est=r["OR"], lo=r["lo"], hi=r["hi"], p=fmt_p(r["p"]), color=col))
         extra = panel_rows[3]
         if extra is not None:
-            r = block[extra[1]]["env10"]
-            rows.append(dict(label="%s (%s)" % (extra[0], extra[2]), est=r["OR"], lo=r["lo"],
-                             hi=r["hi"], p=fmt_p(r["p"]), color=B))
-        rows.append(dict(label="", note="Categorical exposure (Model 3, vs poor)"))
-        mc, mg = block["M3_cat"]["env_mid"], block["M3_cat"]["env_diff"]
-        n3 = block["M3"]["_n"]
-        rows.append(dict(label="Model 3 \u00b7 middle vs poor (n = %s)" % "{:,}".format(n3),
-                         est=mc["OR"], lo=mc["lo"], hi=mc["hi"], p=fmt_p(mc["p"]), color=B))
-        rows.append(dict(label="Model 3 \u00b7 good vs poor (n = %s)" % "{:,}".format(n3),
-                         est=mg["OR"], lo=mg["lo"], hi=mg["hi"], p=fmt_p(mg["p"]), color=B))
+            lab, key, col = extra
+            r = block[key]["env10"]
+            rows.append(dict(label="%s (n = %s)" % (lab, "{:,}".format(block[key]["_n"])),
+                             est=r["OR"], lo=r["lo"], hi=r["hi"], p=fmt_p(r["p"]), color=col))
+        cat = block["M3_cat"]
+        n3 = cat["_n"]
+        rows.append(dict(label="", note="Categorical exposure (Model 3, reference = good)"))
+        mm, mp = cat["env_mid_vs_good"], cat["env_diff_vs_good"]
+        rows.append(dict(label="Model 3 \u00b7 middle vs good (n = %s)" % "{:,}".format(n3),
+                         est=mm["OR"], lo=mm["lo"], hi=mm["hi"], p=fmt_p(mm["p"]), color=B))
+        rows.append(dict(label="Model 3 \u00b7 poor vs good (n = %s)" % "{:,}".format(n3),
+                         est=mp["OR"], lo=mp["lo"], hi=mp["hi"], p=fmt_p(mp["p"]), color=B))
         tr = block["M3_trend"]
-        rows.append(dict(label="Model 3 \u00b7 trend (per grade, n = %s)" % "{:,}".format(n3),
+        rows.append(dict(label="Model 3 \u00b7 ordinal trend, poor \u2192 middle \u2192 good (n = %s)" % "{:,}".format(n3),
                          est=tr["OR"], lo=tr["lo"], hi=tr["hi"], p=fmt_p(tr["p"]), color=B, marker="D"))
         return rows
 
-    short_rows = build(cr["short"], cr["short_prev"],
-                       [("Model 1 \u00b7 per 10 points", "M1", "n = 14,904", G),
-                        ("Model 2 \u00b7 per 10 points", "M2", "n = 14,874", B),
-                        ("Model 3 \u00b7 per 10 points", "M3", "n = 14,872", B),
+    short_rows = build(cr["short"],
+                       [("Model 1 \u00b7 per 10 points", "M1", G),
+                        ("Model 2 \u00b7 per 10 points", "M2", B),
+                        ("Model 3 \u00b7 per 10 points", "M3", B),
                         None])
-    dep_rows = build(cr["dep"], cr["dep_prev"],
-                     [("Model 1 \u00b7 per 10 points", "M1", "n = 14,856", G),
-                      ("Model 2 \u00b7 per 10 points", "M2", "n = 14,819", B),
-                      ("Model 3 \u00b7 per 10 points", "M3", "n = 14,817", B),
-                      ("Model 3 + short sleep", "M3b", "n = 14,094", B)])
+    dep_rows = build(cr["dep"],
+                     [("Model 1 \u00b7 per 10 points", "M1", G),
+                      ("Model 2 \u00b7 per 10 points", "M2", B),
+                      ("Model 3 \u00b7 per 10 points", "M3", B),
+                      ("Model 3b \u00b7 per 10 points (+ short sleep)", "M3b", B)])
 
     it = cr["interaction"]
     notes = ["Crude prevalence  poor %.1f%%   middle %.1f%%   good %.1f%%"
@@ -216,11 +247,11 @@ def fig2():
            (0.135, 0.330, dep_rows, "b", "Depressive symptoms (CES-D-10 \u226510)", cr["dep_prev"], notes)]
     for base, h, rows, letter, title, prev, nts in cfg:
         ylim = (-3.2, len(rows) + 0.15)
-        axf = fig.add_axes([0.315, base, 0.270, h])
-        axt = fig.add_axes([0.598, base, 0.392, h])
+        axf = fig.add_axes([0.365, base, 0.240, h])
+        axt = fig.add_axes([0.620, base, 0.365, h])
         ys = forest_rows(axf, rows, (0.80, 2.35), "Odds ratio (95% CI)" if letter == "b" else "",
-                         fs=6.0, ylim=ylim)
-        forest_text(axt, rows, ys, notes=nts, bot=-3.2)
+                         fs=5.9, ylim=ylim)
+        forest_text(axt, rows, ys, notes=nts, fs=5.9, bot=-3.2)
         axf.set_title(title, fontsize=6.8, pad=4, loc="left")
         fig.text(0.005, base + h + 0.045, letter, fontsize=8, fontweight="bold")
     p1, p2 = S.save(fig, "Figure2")
@@ -462,13 +493,13 @@ def fig5():
     ys = forest_rows(axb_f, rows_b, (0.40, 1.60), "Odds ratio for the rising-high class (95% CI)",
                      fs=5.9, ylim=ylim_b)
     forest_text(axb_t, rows_b, ys, fs=5.9, bot=-2.2)
-    axb_f.set_title("Nine pre-specified sensitivity analyses", fontsize=6.8, loc="left", pad=5)
+    axb_f.set_title("Seven completed pre-specified analyses; item 9 not estimable", fontsize=6.5, loc="left", pad=5)
     S.panel(axb_f, "b", dx=-1.28, dy=1.03)
 
     # continuous CES-D note (3)
     cont = s["S3_cont_cesd15"]
     fig.text(0.045, 0.070,
-             "(3) Continuous outcome, CES-D-10 score at 2015 (\u03b2 per 10 points):\n"
+             "(3) Post hoc continuous-outcome analysis, CES-D-10 at 2015 (\u03b2 per 10 points; not one of the nine pre-specified analyses):\n"
              "Model 1 \u03b2 = %.2f (%.2f to %.2f), P %s;    Model 3 \u03b2 = %.2f (%.2f to %.2f), P = %.3f."
              % (cont["M1"]["b"], cont["M1"]["lo"], cont["M1"]["hi"],
                 ("< 0.001" if cont["M1"]["p"] < 0.001 else "= %.3f" % cont["M1"]["p"]),

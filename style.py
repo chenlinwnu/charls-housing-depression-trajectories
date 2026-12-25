@@ -64,6 +64,10 @@ def save(fig, name):
     out = os.path.join(here, "figures")
     os.makedirs(out, exist_ok=True)
     fig.savefig(os.path.join(out, name + ".pdf"), bbox_inches="tight", pad_inches=0.02)
-    fig.savefig(os.path.join(out, name + ".png"), dpi=600, bbox_inches="tight", pad_inches=0.02)
+    png = os.path.join(out, name + ".png")
+    fig.savefig(png, dpi=600, bbox_inches="tight", pad_inches=0.02, facecolor="white")
+    # submission requirement: opaque white background, RGB (no alpha channel)
+    from PIL import Image
+    Image.open(png).convert("RGB").save(png, dpi=(600, 600))
     plt.close(fig)
-    return os.path.join(out, name + ".pdf"), os.path.join(out, name + ".png")
+    return os.path.join(out, name + ".pdf"), png

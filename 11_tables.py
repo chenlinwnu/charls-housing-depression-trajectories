@@ -77,9 +77,13 @@ def table2_spec(nums):
               "one wave (1,910). AIC, Akaike information criterion; aBIC, sample-size-adjusted BIC; "
               "AvePP, average posterior probability of the assigned class. The three-class solution (bold) was "
               "selected on the joint basis of information criteria, entropy/AvePP, smallest class size and "
-              "substantive interpretability. NA, not computed in this analysis because the Lo\u2013Mendell\u2013Rubin "
-              "adjusted likelihood ratio test and the bootstrap likelihood ratio test require Mplus (not licensed "
-              "in the present computing environment); these two columns are to be completed before submission."))
+              "substantive interpretability; BIC plateaus across 4 (26,350.6) and 5 (26,350.1) classes, with 5 classes "
+              "lower by only 0.5, and entropy/AvePP peak at 2 classes, so the 3-class solution rests on parsimony, class "
+              "interpretability and the smallest-class criterion rather than on a clear optimum. All models used the "
+              "same analytic sample (n = 1,910), the same FIML treatment and the same linear specification. NA, not "
+              "computed: the Lo\u2013Mendell\u2013Rubin adjusted likelihood ratio test and the bootstrap likelihood "
+              "ratio test require Mplus (not licensed in the present computing environment); these two columns are a "
+              "submission-blocking item to be completed before submission."))
     return spec
 
 
@@ -120,7 +124,7 @@ def table3_spec(nums):
         header=[["Model", "Contrast", "Stable-moderate vs low-decreasing\nOR (95% CI)", "P value",
                  "Rising-high vs low-decreasing\nOR (95% CI)", "P value"]],
         rows=rows,
-        widths=[4, 26, 44, 14, 44, 14],
+        widths=[16, 30, 42, 14, 42, 14],
         font=8.0,
         note=("Odds ratios (OR) with 95% confidence intervals (CI) from multinomial logistic regression with the "
               "low-decreasing class as the reference outcome and the poor stratum as the reference exposure; "
@@ -131,8 +135,10 @@ def table3_spec(nums):
               "three strata as an ordinal variable (0, 1, 2); per 10 points uses the continuous score "
               "(0\u2013100, divided by 10). The two alternative estimators address classification error of the "
               "latent classes: a one-step joint latent-class growth model with covariates entered into the class "
-              "probability model, and a posterior-probability multiple imputation (30 draws, Rubin's rules) that "
-              "approximates the BCH/three-step correction. Exact P values are shown; P < 0.001 is displayed as such."))
+              "probability model, and an approximate classification-error correction based on posterior-probability "
+              "multiple imputation (30 random draws from the individual posterior probability vectors, seed 20261223, "
+              "combined with Rubin's rules); this is an approximation to, not an implementation of, the BCH or "
+              "three-step method. Exact P values are shown; P < 0.001 is displayed as such."))
     return spec
 
 

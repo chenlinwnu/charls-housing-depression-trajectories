@@ -125,6 +125,27 @@
     ]
   },
   "results_cross": {
+    "_meta": {
+      "model_definitions": {
+        "short sleep outcome": {
+          "M1": "crude",
+          "M2": "M1 + age, sex, education, marital status, urban/rural",
+          "M3": "M2 + smoking, drinking, chronic disease count"
+        },
+        "depression outcome": {
+          "M1": "crude",
+          "M2": "M1 + age, sex, education, marital status, urban/rural",
+          "M3": "M2 + smoking, drinking, chronic disease count (NO short sleep)",
+          "M3b": "M3 + short sleep"
+        }
+      },
+      "categorical_exposure_reference": "good",
+      "categorical_contrasts": {
+        "env_diff_vs_good": "poor vs good",
+        "env_mid_vs_good": "middle vs good"
+      },
+      "ordinal_trend_coding": "poor=0, middle=1, good=2"
+    },
     "short": {
       "M1": {
         "env10": {
@@ -163,7 +184,7 @@
         "_formula": "short ~ env10 + age2011 + female + edu_jun + edu_high + married + urban + smoke + drink + n_chronic"
       },
       "M1_cat": {
-        "env_diff": {
+        "env_diff_vs_good": {
           "b": 0.42056116373065594,
           "se": 0.06094046655117225,
           "OR": 1.5228158649243795,
@@ -171,7 +192,7 @@
           "hi": 1.7160107804713896,
           "p": 5.157212753952153e-12
         },
-        "env_mid": {
+        "env_mid_vs_good": {
           "b": 0.3065989148217019,
           "se": 0.05224664219170583,
           "OR": 1.3587958658809458,
@@ -179,7 +200,13 @@
           "hi": 1.5053124006316054,
           "p": 4.402888966214753e-09
         },
-        "_n": 14904
+        "_n": 14904,
+        "_reference": "good",
+        "_contrasts": {
+          "env_diff_vs_good": "poor vs good",
+          "env_mid_vs_good": "middle vs good"
+        },
+        "_direction": "OR > 1 means higher odds in the named stratum (poor or middle) than in the good reference stratum"
       },
       "M1_trend": {
         "b": -0.2143432665321251,
@@ -188,10 +215,12 @@
         "lo": 0.760884070717983,
         "hi": 0.8560621825995162,
         "p": 1.0127593886622646e-12,
-        "_n": 14904
+        "_n": 14904,
+        "_coding": "ordinal trend: poor = 0, middle = 1, good = 2",
+        "_direction": "OR < 1 indicates lower odds per grade towards better environmental quality"
       },
       "M2_cat": {
-        "env_diff": {
+        "env_diff_vs_good": {
           "b": 0.21805613582946023,
           "se": 0.06561981558150766,
           "OR": 1.2436568793700606,
@@ -199,7 +228,7 @@
           "hi": 1.4143479484072086,
           "p": 0.0008904767225542695
         },
-        "env_mid": {
+        "env_mid_vs_good": {
           "b": 0.15049014731657007,
           "se": 0.0556352787193083,
           "OR": 1.162403852249541,
@@ -207,7 +236,13 @@
           "hi": 1.2963249374901522,
           "p": 0.006831651890379914
         },
-        "_n": 14874
+        "_n": 14874,
+        "_reference": "good",
+        "_contrasts": {
+          "env_diff_vs_good": "poor vs good",
+          "env_mid_vs_good": "middle vs good"
+        },
+        "_direction": "OR > 1 means higher odds in the named stratum (poor or middle) than in the good reference stratum"
       },
       "M2_trend": {
         "b": -0.1097202678960937,
@@ -216,10 +251,12 @@
         "lo": 0.8404520146174123,
         "hi": 0.9554000587282271,
         "p": 0.0007932676397507551,
-        "_n": 14874
+        "_n": 14874,
+        "_coding": "ordinal trend: poor = 0, middle = 1, good = 2",
+        "_direction": "OR < 1 indicates lower odds per grade towards better environmental quality"
       },
       "M3_cat": {
-        "env_diff": {
+        "env_diff_vs_good": {
           "b": 0.1569060597393436,
           "se": 0.06439564960364048,
           "OR": 1.169885709370288,
@@ -227,7 +264,7 @@
           "hi": 1.327263380395752,
           "p": 0.01482631140942853
         },
-        "env_mid": {
+        "env_mid_vs_good": {
           "b": 0.11954875321648033,
           "se": 0.0559211097744385,
           "OR": 1.126988187026925,
@@ -235,7 +272,13 @@
           "hi": 1.2575333133241084,
           "p": 0.03253210095980329
         },
-        "_n": 14872
+        "_n": 14872,
+        "_reference": "good",
+        "_contrasts": {
+          "env_diff_vs_good": "poor vs good",
+          "env_mid_vs_good": "middle vs good"
+        },
+        "_direction": "OR > 1 means higher odds in the named stratum (poor or middle) than in the good reference stratum"
       },
       "M3_trend": {
         "b": -0.07914526225458964,
@@ -244,7 +287,9 @@
         "lo": 0.867540641984638,
         "hi": 0.9839328700011108,
         "p": 0.013728143572036488,
-        "_n": 14872
+        "_n": 14872,
+        "_coding": "ordinal trend: poor = 0, middle = 1, good = 2",
+        "_direction": "OR < 1 indicates lower odds per grade towards better environmental quality"
       }
     },
     "short_prev": {
@@ -314,7 +359,7 @@
         "_formula": "dep11 ~ env10 + age2011 + female + edu_jun + edu_high + married + urban + smoke + drink + n_chronic + short"
       },
       "M1_cat": {
-        "env_diff": {
+        "env_diff_vs_good": {
           "b": 0.8979039660448508,
           "se": 0.06525204463182703,
           "OR": 2.454453098705745,
@@ -322,7 +367,7 @@
           "hi": 2.789313821419039,
           "p": 4.401707531275896e-43
         },
-        "env_mid": {
+        "env_mid_vs_good": {
           "b": 0.6839024272683022,
           "se": 0.0616529995068009,
           "OR": 1.9815956961186674,
@@ -330,7 +375,13 @@
           "hi": 2.236115225273319,
           "p": 1.3601264376596587e-28
         },
-        "_n": 14856
+        "_n": 14856,
+        "_reference": "good",
+        "_contrasts": {
+          "env_diff_vs_good": "poor vs good",
+          "env_mid_vs_good": "middle vs good"
+        },
+        "_direction": "OR > 1 means higher odds in the named stratum (poor or middle) than in the good reference stratum"
       },
       "M1_trend": {
         "b": -0.45640503758590406,
@@ -339,10 +390,12 @@
         "lo": 0.5947171385919792,
         "hi": 0.6749337835447742,
         "p": 2.1627404258406382e-45,
-        "_n": 14856
+        "_n": 14856,
+        "_coding": "ordinal trend: poor = 0, middle = 1, good = 2",
+        "_direction": "OR < 1 indicates lower odds per grade towards better environmental quality"
       },
       "M2_cat": {
-        "env_diff": {
+        "env_diff_vs_good": {
           "b": 0.6872222394888852,
           "se": 0.0734647755315351,
           "OR": 1.9881851535556094,
@@ -350,7 +403,7 @@
           "hi": 2.2960966067046313,
           "p": 8.403935793994048e-21
         },
-        "env_mid": {
+        "env_mid_vs_good": {
           "b": 0.52217362381477,
           "se": 0.06302802490910381,
           "OR": 1.6856877214238626,
@@ -358,7 +411,13 @@
           "hi": 1.9073336703467618,
           "p": 1.1832282350439735e-16
         },
-        "_n": 14819
+        "_n": 14819,
+        "_reference": "good",
+        "_contrasts": {
+          "env_diff_vs_good": "poor vs good",
+          "env_mid_vs_good": "middle vs good"
+        },
+        "_direction": "OR > 1 means higher odds in the named stratum (poor or middle) than in the good reference stratum"
       },
       "M2_trend": {
         "b": -0.34492071702795657,
@@ -367,10 +426,12 @@
         "lo": 0.6595414423869745,
         "hi": 0.760612716676835,
         "p": 2.4735942889054286e-21,
-        "_n": 14819
+        "_n": 14819,
+        "_coding": "ordinal trend: poor = 0, middle = 1, good = 2",
+        "_direction": "OR < 1 indicates lower odds per grade towards better environmental quality"
       },
       "M3_cat": {
-        "env_diff": {
+        "env_diff_vs_good": {
           "b": 0.6264400011078571,
           "se": 0.07114438972625602,
           "OR": 1.8709381716111593,
@@ -378,7 +439,7 @@
           "hi": 2.150887274180045,
           "p": 1.3062893864867418e-18
         },
-        "env_mid": {
+        "env_mid_vs_good": {
           "b": 0.4986313748132896,
           "se": 0.06554836127993828,
           "OR": 1.6464663326776523,
@@ -386,7 +447,13 @@
           "hi": 1.8721805146408583,
           "p": 2.8036616847479073e-14
         },
-        "_n": 14817
+        "_n": 14817,
+        "_reference": "good",
+        "_contrasts": {
+          "env_diff_vs_good": "poor vs good",
+          "env_mid_vs_good": "middle vs good"
+        },
+        "_direction": "OR > 1 means higher odds in the named stratum (poor or middle) than in the good reference stratum"
       },
       "M3_trend": {
         "b": -0.3147267682105855,
@@ -395,10 +462,12 @@
         "lo": 0.6812220752461151,
         "hi": 0.7822455289230427,
         "p": 4.588608799523509e-19,
-        "_n": 14817
+        "_n": 14817,
+        "_coding": "ordinal trend: poor = 0, middle = 1, good = 2",
+        "_direction": "OR < 1 indicates lower odds per grade towards better environmental quality"
       },
       "M3b_cat": {
-        "env_diff": {
+        "env_diff_vs_good": {
           "b": 0.6373782018980184,
           "se": 0.07469783252063456,
           "OR": 1.891515201681662,
@@ -406,7 +475,7 @@
           "hi": 2.1897409810965742,
           "p": 1.4290479936569226e-17
         },
-        "env_mid": {
+        "env_mid_vs_good": {
           "b": 0.5013307212216954,
           "se": 0.07143873468770143,
           "OR": 1.6509167195249022,
@@ -414,7 +483,13 @@
           "hi": 1.8990391890809324,
           "p": 2.25660602321323e-12
         },
-        "_n": 14094
+        "_n": 14094,
+        "_reference": "good",
+        "_contrasts": {
+          "env_diff_vs_good": "poor vs good",
+          "env_mid_vs_good": "middle vs good"
+        },
+        "_direction": "OR > 1 means higher odds in the named stratum (poor or middle) than in the good reference stratum"
       },
       "M3b_trend": {
         "b": -0.3209103573599825,
@@ -423,7 +498,9 @@
         "lo": 0.6747588566750135,
         "hi": 0.7800316264332122,
         "p": 4.0728378196849395e-18,
-        "_n": 14094
+        "_n": 14094,
+        "_coding": "ordinal trend: poor = 0, middle = 1, good = 2",
+        "_direction": "OR < 1 indicates lower odds per grade towards better environmental quality"
       }
     },
     "dep_prev": {
@@ -760,7 +837,10 @@
         "n15": 502,
         "dep13": 0.0018796992481203006,
         "dep15": 0.0,
+        "n_ge10_2015": 0,
         "pct_ge10_2015": 0.0,
+        "n_ge10_2013": 1,
+        "pct_ge10_2013": 0.18796992481203006,
         "mean_prob": 0.7444002929472875
       },
       {
@@ -775,7 +855,10 @@
         "n15": 511,
         "dep13": 0.1895910780669145,
         "dep15": 0.14481409001956946,
-        "pct_ge10_2015": 10.054347826086957,
+        "n_ge10_2015": 74,
+        "pct_ge10_2015": 14.481409001956946,
+        "n_ge10_2013": 102,
+        "pct_ge10_2013": 18.95910780669145,
         "mean_prob": 0.6331382991540252
       },
       {
@@ -790,7 +873,10 @@
         "n15": 392,
         "dep13": 0.658974358974359,
         "dep15": 0.8341836734693877,
-        "pct_ge10_2015": 69.13319238900634,
+        "n_ge10_2015": 327,
+        "pct_ge10_2015": 83.41836734693877,
+        "n_ge10_2013": 257,
+        "pct_ge10_2013": 65.8974358974359,
         "mean_prob": 0.8464867706147303
       }
     ],
@@ -7401,47 +7487,6 @@
           "p": 1.428471378121732e-07
         }
       }
-    }
-  },
-  "desc_env_1855": {
-    "差": {
-      "n": 487,
-      "n13": 370,
-      "n15": 357,
-      "y11": 5.392197125256674,
-      "y13": 7.578378378378378,
-      "y15": 7.778711484593837,
-      "sd11": 2.658200429773437,
-      "sd13": 5.012782313556861,
-      "sd15": 6.005034921004214,
-      "dep13": 28.91891891891892,
-      "dep15": 34.45378151260504
-    },
-    "中": {
-      "n": 439,
-      "n13": 358,
-      "n15": 356,
-      "y11": 5.503416856492027,
-      "y13": 6.918994413407821,
-      "y15": 7.252808988764045,
-      "sd11": 2.6926862191299565,
-      "sd13": 4.393352132888296,
-      "sd15": 5.667114721836341,
-      "dep13": 25.139664804469277,
-      "dep15": 27.247191011235955
-    },
-    "好": {
-      "n": 929,
-      "n13": 697,
-      "n15": 655,
-      "y11": 5.178686759956943,
-      "y13": 6.700143472022956,
-      "y15": 6.850381679389313,
-      "sd11": 2.6934503089245276,
-      "sd13": 4.6446004346743335,
-      "sd15": 5.376545706853997,
-      "dep13": 22.094691535150645,
-      "dep15": 26.259541984732827
     }
   }
 }
