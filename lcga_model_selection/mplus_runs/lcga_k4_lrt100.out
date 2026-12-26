@@ -1,0 +1,667 @@
+Mplus VERSION 8.3
+MUTHEN & MUTHEN
+12/26/2026  10:32 AM
+
+INPUT INSTRUCTIONS
+
+  TITLE: LCGA K=4 classes (lrt100), free class proportions, 3 waves (t = 0, 2, 4), FIML
+  DATA: FILE IS lcga_data.dat;
+  VARIABLE: NAMES ARE y11 y13 y15;
+            USEVARIABLES ARE y11 y13 y15;
+            MISSING ARE ALL (-999);
+            CLASSES = c(4);
+  ANALYSIS: TYPE = MIXTURE;
+            ESTIMATOR = MLR;
+            STARTS = 1000 200;
+            LRTBOOTSTRAP = 1000;
+            LRTSTARTS = 0 0 100 20;
+  MODEL:
+    %OVERALL%
+    i s | y11@0 y13@2 y15@4;
+    i@0 s@0;
+    %c#1%
+    [i s];
+    y11 y13 y15 (1);
+    %c#2%
+    [i s];
+    y11 y13 y15 (2);
+    %c#3%
+    [i s];
+    y11 y13 y15 (3);
+    %c#4%
+    [i s];
+    y11 y13 y15 (4);
+  OUTPUT:
+    TECH11 TECH14;
+
+
+
+*** WARNING in MODEL command
+  All continuous latent variable covariances involving I have been fixed to 0
+  because the variance of I is fixed at 0.
+   1 WARNING(S) FOUND IN THE INPUT INSTRUCTIONS
+
+
+
+LCGA K=4 classes (lrt100), free class proportions, 3 waves (t = 0, 2, 4), FIML
+
+SUMMARY OF ANALYSIS
+
+Number of groups                                                 1
+Number of observations                                        1910
+
+Number of dependent variables                                    3
+Number of independent variables                                  0
+Number of continuous latent variables                            2
+Number of categorical latent variables                           1
+
+Observed dependent variables
+
+  Continuous
+   Y11         Y13         Y15
+
+Continuous latent variables
+   I           S
+
+Categorical latent variables
+   C
+
+
+Estimator                                                      MLR
+Information matrix                                        OBSERVED
+Optimization Specifications for the Quasi-Newton Algorithm for
+Continuous Outcomes
+  Maximum number of iterations                                 100
+  Convergence criterion                                  0.100D-05
+Optimization Specifications for the EM Algorithm
+  Maximum number of iterations                                 500
+  Convergence criteria
+    Loglikelihood change                                 0.100D-06
+    Relative loglikelihood change                        0.100D-06
+    Derivative                                           0.100D-05
+Optimization Specifications for the M step of the EM Algorithm for
+Categorical Latent variables
+  Number of M step iterations                                    1
+  M step convergence criterion                           0.100D-05
+  Basis for M step termination                           ITERATION
+Optimization Specifications for the M step of the EM Algorithm for
+Censored, Binary or Ordered Categorical (Ordinal), Unordered
+Categorical (Nominal) and Count Outcomes
+  Number of M step iterations                                    1
+  M step convergence criterion                           0.100D-05
+  Basis for M step termination                           ITERATION
+  Maximum value for logit thresholds                            15
+  Minimum value for logit thresholds                           -15
+  Minimum expected cell size for chi-square              0.100D-01
+Maximum number of iterations for H1                           2000
+Convergence criterion for H1                             0.100D-03
+Optimization algorithm                                         EMA
+Random Starts Specifications
+  Number of initial stage random starts                       1000
+  Number of final stage optimizations                          200
+  Number of initial stage iterations                            10
+  Initial stage convergence criterion                    0.100D+01
+  Random starts scale                                    0.500D+01
+  Random seed for generating random starts                       0
+
+Input data file(s)
+  lcga_data.dat
+Input data format  FREE
+
+
+SUMMARY OF DATA
+
+     Number of missing data patterns             4
+     Number of y missing data patterns           4
+     Number of u missing data patterns           0
+
+
+COVARIANCE COVERAGE OF DATA
+
+Minimum covariance coverage value   0.100
+
+
+     PROPORTION OF DATA PRESENT FOR Y
+
+
+           Covariance Coverage
+              Y11           Y13           Y15
+              ________      ________      ________
+ Y11            1.000
+ Y13            0.764         0.764
+ Y15            0.736         0.625         0.736
+
+
+
+UNIVARIATE SAMPLE STATISTICS
+
+
+     UNIVARIATE HIGHER-ORDER MOMENT DESCRIPTIVE STATISTICS
+
+         Variable/         Mean/     Skewness/   Minimum/ % with                Percentiles
+        Sample Size      Variance    Kurtosis    Maximum  Min/Max      20%/60%    40%/80%    Median
+
+     Y11                   5.292      -0.305       0.000    5.86%       3.000      5.000      6.000
+            1910.000       7.189      -0.952       9.000   13.93%       6.000      8.000
+     Y13                   7.004       0.888       0.000    4.86%       3.000      5.000      6.000
+            1460.000      21.722       0.919      30.000    0.07%       7.000     10.000
+     Y15                   7.190       1.080       0.000    8.04%       3.000      5.000      6.000
+            1405.000      31.374       1.015      30.000    0.07%       7.000     11.000
+
+RANDOM STARTS RESULTS RANKED FROM THE BEST TO THE WORST LOGLIKELIHOOD VALUES
+
+Final stage loglikelihood values at local maxima, seeds, and initial stage start numbers:
+
+          -13086.221  344422           296
+          -13086.221  178181           753
+          -13086.221  400319           887
+          -13086.221  863094           147
+          -13086.221  848590           694
+          -13086.221  987560           985
+          -13086.221  345726           461
+          -13086.221  638577           769
+          -13086.221  265218           924
+          -13086.221  507218           613
+          -13086.221  291112           645
+          -13086.221  830570           369
+          -13086.221  618760           489
+          -13086.221  625191           350
+          -13086.221  780698           337
+          -13086.221  164305           128
+          -13086.221  407108           366
+          -13086.221  987090           70
+          -13086.221  210870           383
+          -13086.221  286735           175
+          -13086.221  484501           163
+          -13086.221  466971           109
+          -13086.221  481835           57
+          -13086.221  467339           66
+          -13086.221  423661           875
+          -13086.221  848890           95
+          -13086.221  856536           144
+          -13086.221  677720           681
+          -13086.221  355674           540
+          -13086.221  910224           580
+          -13086.221  331681           549
+          -13086.221  871438           561
+          -13086.221  570782           193
+          -13086.221  556929           734
+          -13086.221  546943           865
+          -13086.221  72866            692
+          -13086.221  512403           719
+          -13086.221  231400           738
+          -13086.221  416250           390
+          -13086.221  721392           768
+          -13086.221  907810           795
+          -13086.221  319144           176
+          -13086.221  752476           614
+          -13086.221  749635           420
+          -13086.221  458181           189
+          -13086.221  442072           625
+          -13086.221  113138           585
+          -13086.221  55115            408
+          -13086.221  562716           300
+          -13086.221  347222           533
+          -13086.221  425929           508
+          -13086.221  478421           311
+          -13086.221  172913           557
+          -13086.221  732596           320
+          -13086.221  248742           556
+          -13086.221  539389           544
+          -13086.221  81233            825
+          -13086.221  451258           848
+          -13086.221  804660           260
+          -13086.221  928624           981
+          -13086.221  82200            830
+          -13086.221  456213           160
+          -13086.221  252949           487
+          -13086.221  599729           658
+          -13086.221  396795           323
+          -13086.221  971853           402
+          -13086.221  126371           526
+          -13086.221  749453           33
+          -13086.221  197223           332
+          -13086.221  605358           321
+          -13086.221  605565           404
+          -13086.221  435506           988
+          -13086.221  696830           668
+          -13086.221  283492           435
+          -13086.221  228459           947
+          -13086.221  972873           157
+          -13086.221  967237           48
+          -13086.221  521770           945
+          -13086.221  937588           293
+          -13086.221  213532           503
+          -13086.221  551639           55
+          -13086.221  712531           631
+          -13086.221  288738           940
+          -13086.221  782200           84
+          -13086.221  545140           278
+          -13086.221  178475           231
+          -13086.221  118958           994
+          -13086.221  97158            205
+          -13086.221  710154           831
+          -13086.221  168762           200
+          -13086.221  17896            592
+          -13086.221  727176           861
+          -13086.221  816435           914
+          -13086.221  574942           558
+          -13086.221  900631           774
+          -13086.221  944186           541
+          -13086.221  915107           54
+          -13086.221  81951            907
+          -13086.221  61587            400
+          -13086.221  117731           570
+          -13086.221  699554           427
+          -13086.221  494209           904
+          -13086.221  484406           421
+          -13086.221  519357           559
+          -13086.221  663090           906
+          -13086.221  317868           740
+          -13086.221  848331           137
+          -13086.221  606576           151
+          -13086.221  195353           225
+          -13086.221  699834           723
+          -13086.221  411615           171
+          -13086.221  835767           210
+          -13086.221  77210            712
+          -13086.221  889774           954
+          -13086.221  849670           347
+          -13086.221  372176           23
+          -13086.221  212934           568
+          -13086.221  167409           772
+          -13086.221  341960           685
+          -13086.221  462228           298
+          -13086.221  407168           44
+          -13086.221  700846           867
+          -13086.221  211281           292
+          -13086.221  805768           879
+          -13086.221  399380           436
+          -13086.221  147440           514
+          -13086.221  917702           693
+          -13086.221  957392           79
+          -13086.221  179022           687
+          -13086.221  576726           280
+          -13086.221  200041           810
+          -13086.221  779820           877
+          -13086.221  254551           996
+          -13086.221  551340           766
+          -13086.221  992389           77
+          -13086.221  622860           259
+          -13086.221  848356           602
+          -13086.221  735928           916
+          -13086.221  563584           657
+          -13086.221  626087           314
+          -13086.221  939870           655
+          -13086.221  966603           919
+          -13086.221  535804           111
+          -13086.221  829540           324
+          -13086.221  132336           362
+          -13086.221  73576            213
+          -13086.221  804616           868
+          -13086.221  490123           995
+          -13086.221  751054           117
+          -13086.221  647617           725
+          -13086.221  425982           485
+          -13086.221  94610            884
+          -13086.221  484687           306
+          -13086.221  153394           429
+          -13086.221  881886           608
+          -13086.221  82357            339
+          -13086.221  671390           814
+          -13086.221  465160           862
+          -13086.221  217744           326
+          -13086.221  49910            829
+          -13086.221  783110           72
+          -13086.221  645052           910
+          -13086.221  685657           69
+          -13086.221  730868           977
+          -13086.221  552272           654
+          -13086.221  822698           621
+          -13086.221  168888           817
+          -13086.221  328661           813
+          -13086.221  473942           574
+          -13086.221  887580           493
+          -13086.221  614009           317
+          -13086.221  836066           372
+          -13086.221  85462            51
+          -13086.221  648035           836
+          -13086.221  46437            153
+          -13086.221  137305           379
+          -13086.221  137377           397
+          -13086.221  396614           918
+          -13086.221  78862            529
+          -13086.221  360419           356
+          -13086.221  72662            729
+          -13086.221  94573            983
+          -13086.221  12477            155
+          -13086.221  529496           343
+          -13086.221  203508           806
+          -13086.221  903369           134
+          -13086.221  340112           126
+          -13086.221  125727           899
+          -13086.221  224950           455
+          -13086.221  802256           477
+          -13086.221  807534           850
+          -13086.221  884242           957
+          -13086.221  997222           229
+          -13086.221  931874           141
+          -13086.221  207896           25
+          -13086.221  438144           271
+          -13086.221  802644           874
+          -13086.221  417035           149
+          -13086.221  488125           368
+          -13093.826  204959           695
+
+
+
+THE BEST LOGLIKELIHOOD VALUE HAS BEEN REPLICATED.  RERUN WITH AT LEAST TWICE THE
+RANDOM STARTS TO CHECK THAT THE BEST LOGLIKELIHOOD IS STILL OBTAINED AND REPLICATED.
+
+
+THE MODEL ESTIMATION TERMINATED NORMALLY
+
+
+
+MODEL FIT INFORMATION
+
+Number of Free Parameters                       15
+
+Loglikelihood
+
+          H0 Value                      -13086.221
+          H0 Scaling Correction Factor      1.0963
+            for MLR
+
+Information Criteria
+
+          Akaike (AIC)                   26202.442
+          Bayesian (BIC)                 26285.765
+          Sample-Size Adjusted BIC       26238.110
+            (n* = (n + 2) / 24)
+
+
+
+FINAL CLASS COUNTS AND PROPORTIONS FOR THE LATENT CLASSES
+BASED ON THE ESTIMATED MODEL
+
+    Latent
+   Classes
+
+       1        674.61851          0.35320
+       2        230.55746          0.12071
+       3        170.14500          0.08908
+       4        834.67903          0.43700
+
+
+FINAL CLASS COUNTS AND PROPORTIONS FOR THE LATENT CLASSES
+BASED ON ESTIMATED POSTERIOR PROBABILITIES
+
+    Latent
+   Classes
+
+       1        674.61851          0.35320
+       2        230.55746          0.12071
+       3        170.14500          0.08908
+       4        834.67903          0.43700
+
+
+FINAL CLASS COUNTS AND PROPORTIONS FOR THE LATENT CLASSES
+BASED ON THEIR MOST LIKELY LATENT CLASS MEMBERSHIP
+
+Class Counts and Proportions
+
+    Latent
+   Classes
+
+       1              596          0.31204
+       2              169          0.08848
+       3              146          0.07644
+       4              999          0.52304
+
+
+CLASSIFICATION QUALITY
+
+     Entropy                         0.556
+
+
+Average Latent Class Probabilities for Most Likely Latent Class Membership (Row)
+by Latent Class (Column)
+
+           1        2        3        4
+
+    1   0.736    0.113    0.007    0.144
+    2   0.178    0.822    0.000    0.000
+    3   0.017    0.002    0.703    0.278
+    4   0.204    0.024    0.063    0.709
+
+
+Classification Probabilities for the Most Likely Latent Class Membership (Column)
+by Latent Class (Row)
+
+           1        2        3        4
+
+    1   0.650    0.045    0.004    0.301
+    2   0.292    0.602    0.001    0.104
+    3   0.026    0.000    0.603    0.371
+    4   0.103    0.000    0.049    0.849
+
+
+Logits for the Classification Probabilities for the Most Likely Latent Class Membership (Column)
+by Latent Class (Row)
+
+              1        2        3        4
+
+    1      0.769   -1.911   -4.409    0.000
+    2      1.029    1.753   -4.503    0.000
+    3     -2.663  -12.824    0.486    0.000
+    4     -2.114   -9.817   -2.859    0.000
+
+
+MODEL RESULTS
+
+                                                    Two-Tailed
+                    Estimate       S.E.  Est./S.E.    P-Value
+
+Latent Class 1
+
+ I        |
+    Y11                1.000      0.000    999.000    999.000
+    Y13                1.000      0.000    999.000    999.000
+    Y15                1.000      0.000    999.000    999.000
+
+ S        |
+    Y11                0.000      0.000    999.000    999.000
+    Y13                2.000      0.000    999.000    999.000
+    Y15                4.000      0.000    999.000    999.000
+
+ Means
+    I                  6.097      0.118     51.854      0.000
+    S                  0.895      0.128      6.980      0.000
+
+ Intercepts
+    Y11                0.000      0.000    999.000    999.000
+    Y13                0.000      0.000    999.000    999.000
+    Y15                0.000      0.000    999.000    999.000
+
+ Variances
+    I                  0.000      0.000    999.000    999.000
+    S                  0.000      0.000    999.000    999.000
+
+ Residual Variances
+    Y11               11.856      1.479      8.018      0.000
+    Y13               11.856      1.479      8.018      0.000
+    Y15               11.856      1.479      8.018      0.000
+
+Latent Class 2
+
+ I        |
+    Y11                1.000      0.000    999.000    999.000
+    Y13                1.000      0.000    999.000    999.000
+    Y15                1.000      0.000    999.000    999.000
+
+ S        |
+    Y11                0.000      0.000    999.000    999.000
+    Y13                2.000      0.000    999.000    999.000
+    Y15                4.000      0.000    999.000    999.000
+
+ Means
+    I                  6.256      0.195     32.145      0.000
+    S                  2.709      0.397      6.817      0.000
+
+ Intercepts
+    Y11                0.000      0.000    999.000    999.000
+    Y13                0.000      0.000    999.000    999.000
+    Y15                0.000      0.000    999.000    999.000
+
+ Variances
+    I                  0.000      0.000    999.000    999.000
+    S                  0.000      0.000    999.000    999.000
+
+ Residual Variances
+    Y11               23.782      3.521      6.754      0.000
+    Y13               23.782      3.521      6.754      0.000
+    Y15               23.782      3.521      6.754      0.000
+
+Latent Class 3
+
+ I        |
+    Y11                1.000      0.000    999.000    999.000
+    Y13                1.000      0.000    999.000    999.000
+    Y15                1.000      0.000    999.000    999.000
+
+ S        |
+    Y11                0.000      0.000    999.000    999.000
+    Y13                2.000      0.000    999.000    999.000
+    Y15                4.000      0.000    999.000    999.000
+
+ Means
+    I                  2.397      0.206     11.611      0.000
+    S                 -0.176      0.081     -2.186      0.029
+
+ Intercepts
+    Y11                0.000      0.000    999.000    999.000
+    Y13                0.000      0.000    999.000    999.000
+    Y15                0.000      0.000    999.000    999.000
+
+ Variances
+    I                  0.000      0.000    999.000    999.000
+    S                  0.000      0.000    999.000    999.000
+
+ Residual Variances
+    Y11                2.515      0.298      8.443      0.000
+    Y13                2.515      0.298      8.443      0.000
+    Y15                2.515      0.298      8.443      0.000
+
+Latent Class 4
+
+ I        |
+    Y11                1.000      0.000    999.000    999.000
+    Y13                1.000      0.000    999.000    999.000
+    Y15                1.000      0.000    999.000    999.000
+
+ S        |
+    Y11                0.000      0.000    999.000    999.000
+    Y13                2.000      0.000    999.000    999.000
+    Y15                4.000      0.000    999.000    999.000
+
+ Means
+    I                  5.414      0.146     37.199      0.000
+    S                 -0.309      0.059     -5.210      0.000
+
+ Intercepts
+    Y11                0.000      0.000    999.000    999.000
+    Y13                0.000      0.000    999.000    999.000
+    Y15                0.000      0.000    999.000    999.000
+
+ Variances
+    I                  0.000      0.000    999.000    999.000
+    S                  0.000      0.000    999.000    999.000
+
+ Residual Variances
+    Y11                6.793      0.318     21.334      0.000
+    Y13                6.793      0.318     21.334      0.000
+    Y15                6.793      0.318     21.334      0.000
+
+Categorical Latent Variables
+
+ Means
+    C#1               -0.213      0.168     -1.265      0.206
+    C#2               -1.287      0.318     -4.049      0.000
+    C#3               -1.590      0.226     -7.052      0.000
+
+
+QUALITY OF NUMERICAL RESULTS
+
+     Condition Number for the Information Matrix              0.266E-02
+       (ratio of smallest to largest eigenvalue)
+
+
+TECHNICAL 11 OUTPUT
+
+     Random Starts Specifications for the k-1 Class Analysis Model
+        Number of initial stage random starts                1000
+        Number of final stage optimizations                   200
+
+
+
+     VUONG-LO-MENDELL-RUBIN LIKELIHOOD RATIO TEST FOR 3 (H0) VERSUS 4 CLASSES
+
+          H0 Loglikelihood Value                       -13123.207
+          2 Times the Loglikelihood Difference             73.972
+          Difference in the Number of Parameters                4
+          Mean                                              7.190
+          Standard Deviation                               17.988
+          P-Value                                          0.0073
+
+     LO-MENDELL-RUBIN ADJUSTED LRT TEST
+
+          Value                                            71.602
+          P-Value                                          0.0083
+
+
+TECHNICAL 14 OUTPUT
+
+     Random Starts Specifications for the k-1 Class Analysis Model
+        Number of initial stage random starts                1000
+        Number of final stage optimizations                   200
+
+     Random Starts Specification for the k-1 Class Model for Generated Data
+        Number of initial stage random starts                   0
+        Number of final stage optimizations for the
+           initial stage random starts                          0
+     Random Starts Specification for the k Class Model for Generated Data
+        Number of initial stage random starts                 100
+        Number of final stage optimizations                    20
+     Number of bootstrap draws requested                     1000
+
+
+     PARAMETRIC BOOTSTRAPPED LIKELIHOOD RATIO TEST FOR 3 (H0) VERSUS 4 CLASSES
+
+          H0 Loglikelihood Value                       -13123.207
+          2 Times the Loglikelihood Difference             73.972
+          Difference in the Number of Parameters                4
+          Approximate P-Value                              0.0000
+          Successful Bootstrap Draws                          979
+
+     WARNING:  21 OUT OF 1000 BOOTSTRAP DRAWS DID NOT CONVERGE.
+     INCREASE THE NUMBER OF RANDOM STARTS USING THE LRTSTARTS OPTION.
+
+
+
+     Beginning Time:  10:32:16
+        Ending Time:  11:09:49
+       Elapsed Time:  00:37:33
+
+
+
+MUTHEN & MUTHEN
+3463 Stoner Ave.
+Los Angeles, CA  90066
+
+Tel: (310) 391-9971
+Fax: (310) 391-8971
+Web: www.StatModel.com
+Support: Support@StatModel.com
+
+Copyright (c) 1998-2019 Muthen & Muthen

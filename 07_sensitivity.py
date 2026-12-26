@@ -1,9 +1,12 @@
 # -*- coding: utf-8 -*-
-"""Re-fit the main MNLogit ladder (no-anxiety specification, per-model n) and run the
-sensitivity analyses that remain: PM2.5, indoor temperature, baseline CES-D adjustment,
-urban/sex stratification, multiple imputation, IPW for loss to follow-up,
-classification-error correction by posterior-probability multiple imputation, and the
-continuous CES-D endpoint.
+"""Main multinomial-logistic ladder (no anxiety proxy) for the K = 4 trajectory classes
+and the sensitivity analyses that use the K = 4 posterior: PM2.5, indoor temperature,
+baseline CES-D-10 adjustment, urban/sex stratification, multiple imputation, IPW for
+loss to follow-up, approximate classification-error correction by posterior-probability
+multiple imputation, the continuous CES-D-10 endpoint and the PCA-reweighted score.
+
+Reference outcome class 1 = moderate-decreasing; primary contrast class 4 =
+high-steep rising vs class 1.  All class contrasts are stored.
 """
 import os
 import json
@@ -16,10 +19,12 @@ import wmnlogit
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 rng = np.random.default_rng(20261223)
+M_DRAWS = 100
 
 DEMO = ["age2011", "female", "edu_jun", "edu_high", "married", "urban"]
 BEH = ["smoke", "drink", "n_chronic"]
 ALL = DEMO + BEH
+LABS = [(0, "class2"), (1, "class3"), (2, "class4")]
 
 
 def load():
@@ -29,7 +34,7 @@ def load():
                     dtype={"ID": str, "householdID": str}, encoding="utf-8-sig")
     d["ID"] = d["ID"].astype(str).str.zfill(11)
     t["ID"] = t["ID"].astype(str).str.zfill(11)
-    m = d.merge(t[["ID", "traj_class", "p1", "p2", "p3", "traj_prob"]], on="ID", how="left")
+    m = d.merge(t[["ID", "traj_class", "p1", "p2", "p3", "p4", "traj_prob"]], on="ID", how="left")
     m = m[m.cohort_main == 1].copy()
     m["y"] = m["traj_class"] - 1
     m["env10"] = m["env_score"] / 10.0
@@ -48,7 +53,7 @@ def fit(df, xs, cluster=True):
         kw.update(cov_type="cluster", cov_kwds={"groups": dd["householdID"].astype(str).to_numpy()})
     r = MNLogit(dd["y"].astype(int), X).fit(**kw)
     out = {"n": int(len(dd)), "llf": float(r.llf), "params": {}}
-    for j, lab in [(0, "class2"), (1, "class3")]:
+    for j, lab in LABS:
         for x in xs:
             b = float(r.params.loc[x].iloc[j])
             se = float(r.bse.loc[x].iloc[j])
@@ -81,7 +86,6 @@ def pool(fits, keys):
 
 
 def impute_once(df, cols, iters=5):
-    """Chained imputation with random draws (proper MI, normal errors)."""
     d = df.copy()
     for c in cols:
         d[c] = d[c].astype(float)
@@ -118,7 +122,8 @@ def main():
     main["M3_cont"] = fit(m, ["env10"] + ALL)
     res["main"] = main
     for k, v in main.items():
-        g = v["params"].get("env_good_class3") or v["params"].get("env10_class3") or v["params"].get("env_trend_class3")
+        g = (v["params"].get("env_good_class4") or v["params"].get("env10_class4")
+             or v["params"].get("env_trend_class4"))
         print("%-10s n=%d  %s" % (k, v["n"], {a: round(b, 4) for a, b in g.items()}))
 
     # ---------------- S4: PM2.5 / indoor temperature ----------------
@@ -149,11 +154,12 @@ def main():
         fits.append(r["params"])
         if i == 0:
             s["S7_n"] = r["n"]
-    s["S7_MI"] = pool(fits, ["env_mid_class2", "env_good_class2", "env_mid_class3", "env_good_class3"])
+    keys7 = ["%s_%s" % (x, lab) for x in ("env_mid", "env_good") for _, lab in LABS]
+    s["S7_MI"] = pool(fits, keys7)
     s["S7_MI"]["n"] = s["S7_n"]
-    print("S7 MI n=%d good_class3 OR %.3f (%.3f-%.3f) p=%.4f" % (
-        s["S7_n"], s["S7_MI"]["env_good_class3"]["OR"], s["S7_MI"]["env_good_class3"]["lo"],
-        s["S7_MI"]["env_good_class3"]["hi"], s["S7_MI"]["env_good_class3"]["p"]))
+    print("S7 MI n=%d good_class4 OR %.3f (%.3f-%.3f) p=%.4f" % (
+        s["S7_n"], s["S7_MI"]["env_good_class4"]["OR"], s["S7_MI"]["env_good_class4"]["lo"],
+        s["S7_MI"]["env_good_class4"]["hi"], s["S7_MI"]["env_good_class4"]["p"]))
 
     # ---------------- S8: IPW for loss to follow-up ----------------
     d = m[m.env_score.notna()].copy()
@@ -174,46 +180,46 @@ def main():
     s["S8_IPW"] = {"n": int(len(dd)), "resp_rate": float(dd["resp"].mean()),
                    "w_mean": float(w.mean()), "w_max": float(w.max()), "params": {}}
     for c in ["env_mid", "env_good"]:
-        for j, lab in [(0, "class2"), (1, "class3")]:
+        for j, lab in LABS:
             b = rw["params"][j, idx[c]]
             se = rw["se"][j, idx[c]]
             s["S8_IPW"]["params"][c + "_" + lab] = dict(b=float(b), se=float(se), OR=float(np.exp(b)),
                                                         lo=float(np.exp(b - 1.96 * se)),
                                                         hi=float(np.exp(b + 1.96 * se)),
                                                         p=float(rw["p"][j, idx[c]]))
-    print("S8 IPW n=%d resp=%.3f w_mean=%.3f good_class3 OR %.3f (%.3f-%.3f) p=%.4f" % (
+    print("S8 IPW n=%d resp=%.3f w_mean=%.3f good_class4 OR %.3f (%.3f-%.3f) p=%.4f" % (
         s["S8_IPW"]["n"], s["S8_IPW"]["resp_rate"], s["S8_IPW"]["w_mean"],
-        s["S8_IPW"]["params"]["env_good_class3"]["OR"], s["S8_IPW"]["params"]["env_good_class3"]["lo"],
-        s["S8_IPW"]["params"]["env_good_class3"]["hi"], s["S8_IPW"]["params"]["env_good_class3"]["p"]))
+        s["S8_IPW"]["params"]["env_good_class4"]["OR"], s["S8_IPW"]["params"]["env_good_class4"]["lo"],
+        s["S8_IPW"]["params"]["env_good_class4"]["hi"], s["S8_IPW"]["params"]["env_good_class4"]["p"]))
 
-    # ---------------- classification-error correction: posterior-draw MI ----------------
+    # ---------------- approximate classification-error correction: posterior-draw MI ----------------
     dp = m.dropna(subset=["y", "env_mid", "env_good"] + ALL).copy()
-    P = dp[["p1", "p2", "p3"]].to_numpy(float)
+    P = dp[["p1", "p2", "p3", "p4"]].to_numpy(float)
     P = P / P.sum(axis=1, keepdims=True)
-    M = 30
+    M = M_DRAWS
     fits = []
     shares = []
     for i in range(M):
         u = rng.random(len(dp))[:, None]
         draw = (u > np.cumsum(P, axis=1)).sum(axis=1)
-        draw = np.clip(draw, 0, 2)
+        draw = np.clip(draw, 0, 3)
         di = dp.copy()
         di["y"] = draw
         r = fit(di, ["env_mid", "env_good"] + ALL)
         fits.append(r["params"])
-        shares.append(np.bincount(draw, minlength=3) / len(dp))
-    corr = pool(fits, ["env_mid_class2", "env_good_class2", "env_mid_class3", "env_good_class3"])
+        shares.append(np.bincount(draw, minlength=4) / len(dp))
+    corr = pool(fits, keys7)
     corr["n"] = int(len(dp))
     corr["M"] = M
+    corr["seed"] = 20261223
     corr["shares"] = (np.mean(shares, axis=0)).tolist()
-    # hard-classification shares in the same analysis sample
-    corr["hard_shares"] = (np.bincount(dp["y"].astype(int), minlength=3) / len(dp)).tolist()
+    corr["hard_shares"] = (np.bincount(dp["y"].astype(int), minlength=4) / len(dp)).tolist()
     s["S_corr"] = corr
     print("S_corr n=%d hard shares %s draws %s" % (len(dp), np.round(corr["hard_shares"], 3),
                                                    np.round(corr["shares"], 3)))
-    print("S_corr good_class3 OR %.3f (%.3f-%.3f) p=%.4f" % (
-        corr["env_good_class3"]["OR"], corr["env_good_class3"]["lo"],
-        corr["env_good_class3"]["hi"], corr["env_good_class3"]["p"]))
+    print("S_corr good_class4 OR %.3f (%.3f-%.3f) p=%.4f" % (
+        corr["env_good_class4"]["OR"], corr["env_good_class4"]["lo"],
+        corr["env_good_class4"]["hi"], corr["env_good_class4"]["p"]))
 
     # ---------------- continuous CES-D at 2015 (linear endpoint) ----------------
     dc = m.dropna(subset=["cesd15"]).copy()
@@ -243,11 +249,12 @@ def main():
     score = 100 * (Z.to_numpy() @ v1 - (Z.to_numpy() @ v1).min()) / ((Z.to_numpy() @ v1).max() - (Z.to_numpy() @ v1).min())
     m.loc[comp.index, "env_pca10"] = score / 10.0
     r = fit(m, ["env_pca10"] + ALL)
-    s["PCA"]["fit"] = {"n": r["n"], "env_pca10_class3": r["params"]["env_pca10_class3"],
+    s["PCA"]["fit"] = {"n": r["n"], "env_pca10_class4": r["params"]["env_pca10_class4"],
+                       "env_pca10_class3": r["params"]["env_pca10_class3"],
                        "env_pca10_class2": r["params"]["env_pca10_class2"]}
     print("PCA weights", np.round(v1, 3), "var", round(s["PCA"]["var_explained"], 3),
-          "OR", round(r["params"]["env_pca10_class3"]["OR"], 3),
-          "p", round(r["params"]["env_pca10_class3"]["p"], 4))
+          "OR(c4)", round(r["params"]["env_pca10_class4"]["OR"], 3),
+          "p", round(r["params"]["env_pca10_class4"]["p"], 4))
 
     res["sens"] = s
     with open(os.path.join(HERE, "results_main2.json"), "w", encoding="utf-8") as f:

@@ -14,7 +14,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 SD = os.path.join(HERE, "source_data")
 os.makedirs(SD, exist_ok=True)
 
-CLS_LAB = {1: "Low-decreasing", 2: "Stable-moderate", 3: "Rising-high"}
+CLS_LAB = {1: "Moderate-decreasing", 2: "Very-low stable-decreasing", 3: "High-rising", 4: "High-steep rising"}
 
 
 def load(name):
@@ -174,11 +174,11 @@ def fig3():
                         N_assigned_modal=n_ass, Share_assigned=obs["share_assigned"],
                         Share_assigned_percent=100 * obs["share_assigned"],
                         Mean_posterior_among_assigned=obs["mean_prob"],
-                        **{"Proportion_with_posterior_ge_0.8": lc["fit"][2]["occ_08"][g - 1]}))
+                        **{"Proportion_with_posterior_ge_0.8": lc["fit"][3]["occ_08"][g - 1]}))
         for pt in p["points"]:
             pts.append(dict(Class=g, Label=CLS_LAB[g], Year={0.0: 2011, 2.0: 2013, 4.0: 2015}[pt["t"]],
                             Predicted_CESD10=pt["mu"], SE=pt["se"], CI_low=pt["lo"], CI_high=pt["hi"]))
-    for g in (1, 2, 3):
+    for g in (1, 2, 3, 4):
         d = tp.loc[tp["traj_class"] == g, "traj_prob"].to_numpy()
         post.append(dict(Class=g, Label=CLS_LAB[g], Assigned_n=len(d),
                          Mean_posterior_among_assigned=d.mean(),
@@ -191,7 +191,7 @@ def fig3():
                      Median=np.median(d), Q1=np.percentile(d, 25), Q3=np.percentile(d, 75),
                      Min=d.min(), Max=d.max(),
                      **{"Proportion_with_posterior_ge_0.8": float((d >= 0.8).mean())}))
-    for g in (1, 2, 3):
+    for g in (1, 2, 3, 4):
         s = tp[tp["traj_class"] == g]
         for yr, col, vcol in [(2013, "cesd13", None), (2015, "cesd15", None)]:
             obs = s[col].notna()
@@ -206,15 +206,21 @@ def fig3():
     post = pd.DataFrame(post)
     cross = pd.DataFrame(cross)
     path = os.path.join(SD, "Figure3_source_data.xlsx")
+    fitdf = pd.DataFrame(lc["fit"])[["K", "LL", "AIC", "BIC", "aBIC", "entropy", "avepp", "min_share",
+                                     "n_assigned", "VLMR_stat", "VLMR_p", "adjusted_LMR_stat",
+                                     "adjusted_LMR_p", "BLRT_stat", "BLRT_p", "BLRT_boot_ok",
+                                     "BLRT_boot_requested", "BLRT_nonconverged", "mplus_LL", "mplus_dLL"]]
     with pd.ExcelWriter(path) as xw:
         pts.to_excel(xw, sheet_name="Panel_a_Trajectories", index=False)
         post.to_excel(xw, sheet_name="Panel_c_Posterior", index=False)
         par.to_excel(xw, sheet_name="Class_parameters", index=False)
         cross.to_excel(xw, sheet_name="Threshold_crossing", index=False)
+        fitdf.to_excel(xw, sheet_name="Model_selection_K1_K5", index=False)
     fmt_sheets(path, {"Panel_a_Trajectories": [8, 18, 8, 16, 10, 10, 10],
                       "Panel_c_Posterior": [9, 18, 10, 28, 10, 10, 10, 8, 8, 32],
                       "Class_parameters": [8, 18, 10, 10, 12, 12, 10, 10, 16, 20, 24, 15, 15, 28, 32],
-                      "Threshold_crossing": [8, 18, 8, 10, 10, 16, 18, 20]})
+                      "Threshold_crossing": [8, 18, 8, 10, 10, 16, 18, 20],
+                      "Model_selection_K1_K5": [6, 12, 12, 12, 12, 10, 10, 12, 16, 12, 12, 16, 16, 12, 12, 14, 16, 16, 14, 14]})
     return path
 
 
@@ -228,7 +234,7 @@ def fig4():
     rows = []
     for g_zh, g_en in [("差", "poor"), ("中", "middle"), ("好", "good")]:
         tot = sum(lc["cross_env_class"][g_zh][str(c)] for c in (1, 2, 3))
-        for c in (1, 2, 3):
+        for c in (1, 2, 3, 4):
             n = lc["cross_env_class"][g_zh][str(c)]
             rows.append(dict(Stratum=g_en, Stratum_n=tot, Class=c, Class_label=CLS_LAB[c], n=n,
                              Percent_within_stratum=100 * n / tot))
@@ -236,30 +242,30 @@ def fig4():
     mm = m2["main"]
     mod = []
     for m, n in [("M1", mm["M1"]["n"]), ("M2", mm["M2"]["n"]), ("M3", mm["M3"]["n"])]:
-        r = mm[m]["params"]["env_good_class3"]
-        mod.append(dict(Outcome_contrast="Rising-high vs low-decreasing", Exposure_contrast="good vs poor",
+        r = mm[m]["params"]["env_good_class4"]
+        mod.append(dict(Outcome_contrast="High-steep rising vs moderate-decreasing", Exposure_contrast="good vs poor",
                         Model=m, n=n, OR=r["OR"], CI_low=r["lo"], CI_high=r["hi"], P_value=r["p"],
                         Estimator="Multinomial logistic, modal class assignment"))
-    r = mm["M3"]["params"]["env_mid_class3"]
-    mod.append(dict(Outcome_contrast="Rising-high vs low-decreasing", Exposure_contrast="middle vs poor",
+    r = mm["M3"]["params"]["env_mid_class4"]
+    mod.append(dict(Outcome_contrast="High-steep rising vs moderate-decreasing", Exposure_contrast="middle vs poor",
                     Model="M3", n=mm["M3"]["n"], OR=r["OR"], CI_low=r["lo"], CI_high=r["hi"], P_value=r["p"],
                     Estimator="Multinomial logistic, modal class assignment"))
-    r = mm["M3_trend"]["params"]["env_trend_class3"]
-    mod.append(dict(Outcome_contrast="Rising-high vs low-decreasing", Exposure_contrast="trend per grade (poor->middle->good)",
+    r = mm["M3_trend"]["params"]["env_trend_class4"]
+    mod.append(dict(Outcome_contrast="High-steep rising vs moderate-decreasing", Exposure_contrast="trend per grade (poor->middle->good)",
                     Model="M3", n=mm["M3_trend"]["n"], OR=r["OR"], CI_low=r["lo"], CI_high=r["hi"], P_value=r["p"],
                     Estimator="Multinomial logistic, modal class assignment"))
-    r = mm["M3_cont"]["params"]["env10_class3"]
-    mod.append(dict(Outcome_contrast="Rising-high vs low-decreasing", Exposure_contrast="per 10 points",
+    r = mm["M3_cont"]["params"]["env10_class4"]
+    mod.append(dict(Outcome_contrast="High-steep rising vs moderate-decreasing", Exposure_contrast="per 10 points",
                     Model="M3", n=mm["M3_cont"]["n"], OR=r["OR"], CI_low=r["lo"], CI_high=r["hi"], P_value=r["p"],
                     Estimator="Multinomial logistic, modal class assignment"))
-    r = onc["M3"]["params"]["env_good_class3"]
-    mod.append(dict(Outcome_contrast="Rising-high vs low-decreasing", Exposure_contrast="good vs poor",
+    r = onc["M3"]["params"]["env_good_class4"]
+    mod.append(dict(Outcome_contrast="High-steep rising vs moderate-decreasing", Exposure_contrast="good vs poor",
                     Model="M3", n=onc["M3"]["n"], OR=r["OR"], CI_low=r["lo"], CI_high=r["hi"], P_value=r["p"],
                     Estimator="One-step joint LCGA (covariates in class-probability model)"))
-    r = m2["sens"]["S_corr"]["env_good_class3"]
-    mod.append(dict(Outcome_contrast="Rising-high vs low-decreasing", Exposure_contrast="good vs poor",
+    r = m2["sens"]["S_corr"]["env_good_class4"]
+    mod.append(dict(Outcome_contrast="High-steep rising vs moderate-decreasing", Exposure_contrast="good vs poor",
                     Model="M3", n=m2["sens"]["S_corr"]["n"], OR=r["OR"], CI_low=r["lo"], CI_high=r["hi"],
-                    P_value=r["p"], Estimator="Approximate classification-error correction (posterior-draw MI, 30 draws, seed 20261223)"))
+                    P_value=r["p"], Estimator="Approximate classification-error correction (posterior-draw MI, 100 draws, seed 20261223)"))
     mod = pd.DataFrame(mod)
     # shares under the three assignment/correction schemes
     sh = pd.DataFrame([
@@ -275,14 +281,25 @@ def fig4():
         dict(Scheme="Posterior-draw MI, Model 3 sample (n=1,852)", Class=CLS_LAB[c],
              Percent=100 * m2["sens"]["S_corr"]["shares"][c - 1]) for c in (1, 2, 3)
     ])
+    oth = []
+    for key, lab in [("M1", "Model 1"), ("M2", "Model 2"), ("M3", "Model 3"), ("M3_anx", "Model 3 + anxiety proxy")]:
+        for cl in (2, 3, 4):
+            for x, xl in [("env_mid", "middle vs poor"), ("env_good", "good vs poor")]:
+                r = mm[key]["params"]["%s_class%d" % (x, cl)]
+                oth.append(dict(Model=lab, n=mm[key]["n"], Outcome_contrast="class %d vs class 1" % cl,
+                                Exposure_contrast=xl, OR=r["OR"], CI_low=r["lo"], CI_high=r["hi"],
+                                P_value=r["p"], Primary_contrast=(cl == 4 and x == "env_good")))
+    oth = pd.DataFrame(oth)
     path = os.path.join(SD, "Figure4_source_data.xlsx")
     with pd.ExcelWriter(path) as xw:
         comp.to_excel(xw, sheet_name="Panel_a_Composition", index=False)
         mod.to_excel(xw, sheet_name="Panel_b_Models", index=False)
         sh.to_excel(xw, sheet_name="Class_shares_by_scheme", index=False)
+        oth.to_excel(xw, sheet_name="Panel_b_Other_class_contrasts", index=False)
     fmt_sheets(path, {"Panel_a_Composition": [10, 10, 7, 18, 8, 22],
                       "Panel_b_Models": [32, 34, 8, 8, 8, 8, 8, 10, 62],
-                      "Class_shares_by_scheme": [46, 18, 10]})
+                      "Class_shares_by_scheme": [46, 18, 10],
+                      "Panel_b_Other_class_contrasts": [16, 8, 24, 18, 8, 8, 8, 8, 16]})
     return path
 
 
@@ -298,13 +315,13 @@ def fig5():
     inter = []
     for key, term in [("inter_sex", "Environmental score x female (product term)"),
                       ("inter_sleep", "Environmental score x sleep hours (centred; product term)")]:
-        p = it[key]["res"]["params"]["env10_female_class3" if key == "inter_sex" else "env10_sleep_class3"]
+        p = it[key]["res"]["params"]["env10_female_class4" if key == "inter_sex" else "env10_sleep_class4"]
         lrt = it[key]["lrt"]
         extra = ""
         if key == "inter_sleep":
             extra = "Sleep hours centred at mean %.3f h (s.d. %.3f); n in model = %d" % (
                 it[key]["sleep_mean"], it[key]["sleep_sd"], it[key]["res"]["n"])
-        inter.append(dict(Outcome_contrast="Rising-high vs low-decreasing", Term=term, n=it[key]["res"]["n"],
+        inter.append(dict(Outcome_contrast="High-steep rising vs moderate-decreasing", Term=term, n=it[key]["res"]["n"],
                           OR=p["OR"], CI_low=p["lo"], CI_high=p["hi"], P_value=p["p"],
                           LR_chi2=lrt["chi2"], LR_df=lrt["df"], LR_P=lrt["p"], Notes=extra))
     inter = pd.DataFrame(inter)
@@ -312,7 +329,7 @@ def fig5():
     strat = []
     for lab in ("male", "female"):
         d = it["strat_sex"][lab]
-        p = d["params"]["env10_class3"]
+        p = d["params"]["env10_class4"]
         strat.append(dict(Stratum=lab.capitalize(), n=d["n"], Contrast="per 10-point increase in environmental quality score",
                           Model="Model 3 covariates, sex-stratified", OR=p["OR"], CI_low=p["lo"],
                           CI_high=p["hi"], P_value=p["p"]))
@@ -320,30 +337,30 @@ def fig5():
 
     sens = []
 
-    def add(item, analysis, n, r, status=None, ref="poor", outcome="Rising-high vs low-decreasing"):
+    def add(item, analysis, n, r, status=None, ref="poor", outcome="High-steep rising vs moderate-decreasing"):
         if status is None:
             status = "Completed as pre-specified (item %s of 9)" % item.strip("()")
         sens.append(dict(Item=item, Analysis=analysis, Outcome_contrast=outcome, Exposure_contrast="good vs " + ref,
                          Model="Model 3", n=n, OR=r["OR"], CI_low=r["lo"], CI_high=r["hi"], P_value=r["p"],
                          Status=status))
-    r = m2["main"]["M3"]["params"]["env_good_class3"]
+    r = m2["main"]["M3"]["params"]["env_good_class4"]
     add("Main", "Main analysis (Model 3)", m2["main"]["M3"]["n"], r, status="Main analysis")
-    add("(1)", "CES-D-10 >=12 cut-off, re-screened cohort, refitted 3-class LCGA", sc["S1_cut12"]["n_analysed"],
-        sc["S1_cut12"]["params"]["env_good_class3"])
-    add("(2)", "9-item CES-D >=10, re-screened cohort, refitted 3-class LCGA", sc["S2_c9_10"]["n_analysed"],
-        sc["S2_c9_10"]["params"]["env_good_class3"])
-    add("(2)", "9-item CES-D >=9, re-screened cohort, refitted 3-class LCGA", sc["S3_c9_9"]["n_analysed"],
-        sc["S3_c9_9"]["params"]["env_good_class3"])
-    add("(4)", "Additional adjustment for PM2.5", s["S4a_pm25"]["n"], s["S4a_pm25"]["params"]["env_good_class3"])
-    add("(4)", "Additional adjustment for indoor temperature", s["S4b_temp"]["n"], s["S4b_temp"]["params"]["env_good_class3"])
-    add("(5)", "Additional adjustment for baseline CES-D-10 (continuous)", s["S5_basecesd"]["n"], s["S5_basecesd"]["params"]["env_good_class3"])
-    add("(6)", "Stratum: rural residents", s["S6_rural"]["n"], s["S6_rural"]["params"]["env_good_class3"])
-    add("(6)", "Stratum: urban residents", s["S6_urban"]["n"], s["S6_urban"]["params"]["env_good_class3"])
-    add("(6)", "Stratum: men", s["S6_male"]["n"], s["S6_male"]["params"]["env_good_class3"])
-    add("(6)", "Stratum: women", s["S6_female"]["n"], s["S6_female"]["params"]["env_good_class3"])
-    add("(7)", "Multiple imputation of covariates (20 imputations, Rubin's rules)", s["S7_MI"]["n"], s["S7_MI"]["env_good_class3"])
-    add("(8)", "Inverse-probability weighting for loss to follow-up", s["S8_IPW"]["n"], s["S8_IPW"]["params"]["env_good_class3"])
-    sens.append(dict(Item="(9)", Analysis="Exclusion of baseline sleep-aid users", Outcome_contrast="Rising-high vs low-decreasing",
+    add("(1)", "CES-D-10 >=12 cut-off, re-screened cohort, refitted 4-class free-pi LCGA", sc["S1_cut12"]["n_analysed"],
+        sc["S1_cut12"]["params"]["env_good_class4"])
+    add("(2)", "9-item CES-D >=10, re-screened cohort, refitted 4-class free-pi LCGA", sc["S2_c9_10"]["n_analysed"],
+        sc["S2_c9_10"]["params"]["env_good_class4"])
+    add("(2)", "9-item CES-D >=9, re-screened cohort, refitted 4-class free-pi LCGA", sc["S3_c9_9"]["n_analysed"],
+        sc["S3_c9_9"]["params"]["env_good_class4"])
+    add("(4)", "Additional adjustment for PM2.5", s["S4a_pm25"]["n"], s["S4a_pm25"]["params"]["env_good_class4"])
+    add("(4)", "Additional adjustment for indoor temperature", s["S4b_temp"]["n"], s["S4b_temp"]["params"]["env_good_class4"])
+    add("(5)", "Additional adjustment for baseline CES-D-10 (continuous)", s["S5_basecesd"]["n"], s["S5_basecesd"]["params"]["env_good_class4"])
+    add("(6)", "Stratum: rural residents", s["S6_rural"]["n"], s["S6_rural"]["params"]["env_good_class4"])
+    add("(6)", "Stratum: urban residents", s["S6_urban"]["n"], s["S6_urban"]["params"]["env_good_class4"])
+    add("(6)", "Stratum: men", s["S6_male"]["n"], s["S6_male"]["params"]["env_good_class4"])
+    add("(6)", "Stratum: women", s["S6_female"]["n"], s["S6_female"]["params"]["env_good_class4"])
+    add("(7)", "Multiple imputation of covariates (20 imputations, Rubin's rules)", s["S7_MI"]["n"], s["S7_MI"]["env_good_class4"])
+    add("(8)", "Inverse-probability weighting for loss to follow-up", s["S8_IPW"]["n"], s["S8_IPW"]["params"]["env_good_class4"])
+    sens.append(dict(Item="(9)", Analysis="Exclusion of baseline sleep-aid users", Outcome_contrast="High-steep rising vs moderate-decreasing",
                      Exposure_contrast="good vs poor", Model="Model 3", n=np.nan, OR=np.nan, CI_low=np.nan,
                      CI_high=np.nan, P_value=np.nan,
                      Status="Not estimable (item 9 of 9): CHARLS 2011 did not ask sleep-aid use of the full cohort"))
@@ -405,9 +422,9 @@ def fig5():
              Status="Post hoc replacement for pre-specified item 3 (not completed); not one of the seven completed pre-specified analyses")
         for m in ("M1", "M3")
     ])
-    pca = s["PCA"]["fit"]["env_pca10_class3"]
+    pca = s["PCA"]["fit"]["env_pca10_class4"]
     pca_df = pd.DataFrame([dict(
-        Outcome_contrast="Rising-high vs low-decreasing", Exposure="PCA-reweighted environmental score, per 10 points",
+        Outcome_contrast="High-steep rising vs moderate-decreasing", Exposure="PCA-reweighted environmental score, per 10 points",
         Model="Model 3", n=s["PCA"]["fit"]["n"], OR=pca["OR"], CI_low=pca["lo"], CI_high=pca["hi"],
         P_value=pca["p"], Weight_fuel=s["PCA"]["weights"][0], Weight_water=s["PCA"]["weights"][1],
         Weight_structure=s["PCA"]["weights"][2], Variance_explained_first_PC=s["PCA"]["var_explained"],

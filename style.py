@@ -19,12 +19,14 @@ GREY = "#9E9E9E"
 LGREY = "#D9D9D9"
 BLACK = "#1A1A1A"
 
-# trajectory classes (consistent in every figure)
-C1 = BLUE       # low-decreasing
-C2 = "#93A9B8"  # stable-moderate (blue-grey)
-C3 = ORANGE     # rising-high
-CLS = [C1, C2, C3]
-CLS_LAB = ["Low-decreasing", "Stable-moderate", "Rising-high"]
+# trajectory classes (K = 4 free-pi LCGA; consistent in every figure)
+C1 = BLUE       # moderate-decreasing (reference class)
+C2 = "#93A9B8"  # very-low stable-decreasing (blue-grey)
+C3 = ORANGE     # high-rising
+C4 = VERMILLION  # high-steep rising (primary contrast class)
+CLS = [C1, C2, C3, C4]
+CLS_LAB = ["Moderate-decreasing", "Very-low decreasing", "High-rising", "High-steep rising"]
+CLS_TEXT = [C1, "#5E7486", "#B36B00", "#A84800"]
 
 # environmental quality strata
 ENV = {"Poor": "#A6611A", "Middle": "#DFC27D", "Good": "#018571"}

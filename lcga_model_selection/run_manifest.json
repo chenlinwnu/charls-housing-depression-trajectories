@@ -1,0 +1,213 @@
+{
+  "date": "2026-12-25 23:29:18",
+  "source_file": "E:\\毕业以后的心理学院\\韩祚君的研究指导方案\\5-Nature Communication\\analysis\\upstream\\cohort_with_env.csv",
+  "source_sha256": "639216ca472f1089db97a1ddbfed42e0770d3d7bbdd9b5389d0d879c1f309191",
+  "input_file": "E:\\毕业以后的心理学院\\韩祚君的研究指导方案\\5-Nature Communication\\analysis\\lcga_model_selection\\input_y1910.csv",
+  "input_sha256": "1e59754c12778f219a50ad9faab7ad9307c5346e9b0e0a6056242bdc7fd07058",
+  "n": 1910,
+  "observed_per_wave": [
+    1910,
+    1460,
+    1405
+  ],
+  "missing_patterns": {
+    "000": 1193,
+    "001": 267,
+    "010": 212,
+    "011": 238
+  },
+  "model": {
+    "waves": [
+      "2011",
+      "2013",
+      "2015"
+    ],
+    "times": [
+      0,
+      2,
+      4
+    ],
+    "growth": "linear",
+    "class_specific_intercept_slope": true,
+    "growth_factor_variances": "fixed to 0 within class (LCGA)",
+    "residual_variances": "constant across time within class, free across classes, covariance 0",
+    "mixing_proportions": "free (estimated in M step)",
+    "missing": "FIML / MAR",
+    "estimator": "ML via EM"
+  },
+  "settings": {
+    "starts": {
+      "1": 1,
+      "2": 400,
+      "3": 800,
+      "4": 800,
+      "5": 2400
+    },
+    "repl_starts": {
+      "1": 1,
+      "2": 200,
+      "3": 400,
+      "4": 400,
+      "5": 800
+    },
+    "seed": {
+      "1": 20261226,
+      "2": 20261227,
+      "3": 20261228,
+      "4": 20261229,
+      "5": 20261230
+    },
+    "repl_seed": {
+      "1": 20261326,
+      "2": 20261327,
+      "3": 20261328,
+      "4": 20261329,
+      "5": 20261330
+    },
+    "max_iter": 2000,
+    "tol": 1e-10,
+    "min_s2": 0.5,
+    "workers": 8
+  },
+  "software": {
+    "python": "3.8.8",
+    "numpy": "1.24.4",
+    "pandas": "2.0.3",
+    "mplus": "not available"
+  },
+  "script": "E:\\毕业以后的心理学院\\韩祚君的研究指导方案\\5-Nature Communication\\analysis\\lcga_model_selection\\run_fit.py",
+  "script_sha256": "e35eb0d03b078e3a159bf37d3dc5a664a69e88e5a49ab44afe917abd963ad0c7",
+  "core_sha256": "02e386d519ea54b1af8ef99ad2c8e82642b6db396e15803439495b4b07aad91f",
+  "outputs": {
+    "input_y1910.csv": "1e59754c12778f219a50ad9faab7ad9307c5346e9b0e0a6056242bdc7fd07058",
+    "fit_summary.csv": "de0e929216b9c118dcb7094cac612129a3a9935eb2300b0db8c589a5dfede254",
+    "fit_params.json": "e785958c21a6d07406d72ab22ae9df2275db5568da97ced9c5badd6409c94b6d",
+    "posterior_k3.csv": "2ab50b6e1d61fad2a738374adabbb24860ecc453a4462d75059bcb1447678d8f",
+    "run_log.txt": "491ecbcd1c480a3ac3b2d6a06e2145bb6fa39bf31ec06f9026345c0c911be0a8"
+  },
+  "total_seconds": 878.3,
+  "round2_evidence_pack": {
+    "generated": "2026-12-26 09:33:54",
+    "decision_status": "主模型类别数未定；候选建议 K=4（非冻结）；撤销此前预选 K=4",
+    "mplus_runs": "NOT RUN — Mplus 8.3+ not installed on this machine",
+    "validation": {
+      "input_sha256": "1e59754c12778f219a50ad9faab7ad9307c5346e9b0e0a6056242bdc7fd07058",
+      "input_sha_match_manifest": true,
+      "source_sha256": "639216ca472f1089db97a1ddbfed42e0770d3d7bbdd9b5389d0d879c1f309191",
+      "source_sha_match_manifest": true,
+      "n": 1910,
+      "observed_per_wave": [
+        1910,
+        1460,
+        1405
+      ],
+      "missing_patterns": {
+        "000": 1193,
+        "001": 267,
+        "010": 212,
+        "011": 238
+      },
+      "observed_match_manifest": true,
+      "patterns_match_manifest": true,
+      "upstream_main_n": 1910,
+      "upstream_id_match": 1910,
+      "max_abs_cesd_diff_vs_upstream": 0.0,
+      "max_abs_diff_ll": 1.8189894035458565e-12,
+      "assigned_match_all_K": true,
+      "max_abs_diff_pi": 0.0,
+      "posterior_k3_max_abs_diff": 1.1102230246251565e-16
+    },
+    "software": {
+      "python": "3.8.8",
+      "numpy": "1.24.4",
+      "pandas": "2.0.3",
+      "mplus": "not available",
+      "r": "not available"
+    },
+    "hashes": {
+      "posterior_validation.csv": "3256deb0dac8a022465633dd7bc9d8fe98fe99572ef5a7c61c9167cecfb5a267",
+      "class_morphology_K1_K5.csv": "b72f3a57749cccc1e213c2ae523893bce0dbf9c29e4b5b716dcbb4b98969a965",
+      "candidate_preview_env.csv": "85ae4426e7ddaea9056af851845d68e6b6c0567a5637eb88688940cc97b676c6",
+      "stability_summary.csv": "e45bf57a6f52fd9b4360aab4ef5f77f0eddc93f762190e6bd4574803995808a0",
+      "lmr_blrt_status_summary.csv": "d22dd893cdde565eae3a7774d010047c224800ee33a2f167785b8b20d756e2ab",
+      "fit_summary_K1_K5_full.csv": "dd4aac3b1eafa0a3c734f4b9cd2337c2e20b700a1e61f934fee4678a16ec696b",
+      "candidate_evidence.csv": "830820cfc8282908ff6e5c2992240d1476b74d237925edc7d3796f93c84fe8b7",
+      "recommendation.json": "d8472d79a95a40c5c166e4f39fdac2be90bfe7fbcec35c6747a23181dab3e2c6",
+      "evidence_pack.py": "2252e4ece7419acaf453f34277d077c18c80ee64612f84eed43c99d030f25a16",
+      "mplus_fit_summary.csv": "898211dfcdf1f16202a41378e01d606888216cfc6b305ea3e1b1ac5be8e21c5f",
+      "mplus_lmr_blrt_summary.csv": "7ffd7af018afab543b15cc87fbb128510d7bc594e1400d1616d89b0633f141e5",
+      "lcga_data.dat": "1da88dbbe3fe38c42d0f6b690a602b8cf85a9d084a5ba5e4e6722ed9fcf0c87c",
+      "blrt.py": "722dc8e49f7cc3a9bfb914b7fae7ea40636afdae401ee338d97e046528d4138e",
+      "blrt_summary.csv": "f0eba0f48c015093658b6a4564810e06926336c8069d6e9155068aa22dc69645",
+      "blrt_results.json": "bfb3577d7f13b0d4608249f236ba2b9fbfb639d7cf5139456a8646fd8980f514",
+      "blrt_log.txt": "c8768d3cdbb0f726718399ea0b7d112933a6d96ad262b66b89097a73d6f7cc66",
+      "make_evidence_xlsx.py": "d1492f08be7277627d444b50f5f6594e51792873ae73d0d39bb2c8a64ea26572",
+      "LCGA模型选择证据包_1226.xlsx": "ba30e98c2d5938ef929752ceb823ab6b02db6be9e4fd139f7baed5aec2f2e070"
+    }
+  },
+  "mplus_verification": {
+    "verified_at": "2026-12-26 12:02:38",
+    "software": "Mplus 8.3 (64-bit), Muthén & Muthén; path D:/Program Files/Mplus/Mplus.exe",
+    "model": "TYPE=MIXTURE; ESTIMATOR=MLR; free class proportions; LCGA (class i/s variances 0; within-class time-invariant residual variance free across classes); t=0,2,4; FIML",
+    "hashes": {
+      "parse_mplus.py": "8dd003f9c944f4693600ffd69585d0ef928e3de6b30da95c258cdc45e8c4e1ab",
+      "finalize_mplus.py": "421e99813731add483716d8abb96856cc688a373134bb58c1fadd86f15f62dd4",
+      "mplus_fit_summary.csv": "d06bf7df620ebdd9b2bc450ca73bd480f44eea97645891626b353f02e9159cb1",
+      "mplus_lmr_blrt_summary.csv": "ed4ac0e7fd0cb3fab6887c83770f8a719a1b602c17336dd617c5dabdadf5e048",
+      "mplus_vs_python.csv": "304b724488281c95fceb516c177197613f81a33a3e839f1065998d70fb3678b5",
+      "mplus_all_runs_summary.csv": "e59888b6feffe1f129ad1b7f94c9a92f8d8a50f8f33e4a07660670ef0e2353f2",
+      "candidate_evidence.csv": "507b219df3cca38ead91ebcdce0c15978ce2ec2c3fef1d4647c4c8d0ba29693a",
+      "fit_summary_K1_K5_full.csv": "02a4fc6a97f49ea918fa378bc9b4fd6e4dcab49c2c2eba10bdb273418d67abda",
+      "lmr_blrt_status_summary.csv": "afb947fe2da098308da2cbc5043085ca7b5f5424b23b8801ac580411c213afce",
+      "mplus_runs\\lcga_k1.inp": "2889a22136cc30851b77f9667e89eb43218e7561980a2257d6a5417f0f71f810",
+      "mplus_runs\\lcga_k1.out": "7b371c473ca0d524402a912060f3faf55717677aeab32faa0155608e15b8b015",
+      "mplus_runs\\lcga_k2.inp": "235f36d5577553bf28730b92f53a4e9a7389389724c79d19c4b1fe9392472aa4",
+      "mplus_runs\\lcga_k2.out": "d5be9679ea38e42db40877c252b6b868ca7f9e6c196fa8e2e6bf42520ff9d887",
+      "mplus_runs\\lcga_k3.inp": "9dc94d3d07798ad4294d1af5c287b1c2a7be22a0b8e2788d235a7f7fe64d32c9",
+      "mplus_runs\\lcga_k3.out": "880f3ab51042a04d9216ff85a509a15af82714e8f84564c22e75c49390afb8fe",
+      "mplus_runs\\lcga_k3_lrt100.inp": "f7cc2ef85312e5ef60f3e52d6094bb582eacc9461d050937f6a4e1a1e97c7d88",
+      "mplus_runs\\lcga_k3_lrt100.out": "9fd5e023fc0fd9943166ed5fb02c4012572ab3df35cd90b9c6c4cc3220c4c344",
+      "mplus_runs\\lcga_k4.inp": "d1f0f3782ca38ccf6726b76065ab135f9ee9c820db61fa7d0d4e2a6203ab4ca6",
+      "mplus_runs\\lcga_k4.out": "87ea5111ecf082d23aef30f7dbb0c3cb9639297cd67d42705345af3176511f4e",
+      "mplus_runs\\lcga_k4_lrt100.inp": "84ce2736b717a1d63f7fb66b9e6f209caedc29f22799499848201b98c27618bc",
+      "mplus_runs\\lcga_k4_lrt100.out": "c73ba3effb6bce86e7ea3e4ab7da6c44706a83e4f0150d63ed001f5678057679",
+      "mplus_runs\\lcga_k5.inp": "0a92eac5eeb030919205982ce369293ac1decf928ec3fe65a1a164ea0bf3265a",
+      "mplus_runs\\lcga_k5.out": "39a273158c427b10fd28e15ede087a5f20f1ab2dce8633d222f1fb0522d3a9eb",
+      "mplus_runs\\lcga_k5_lrt100b2000.inp": "79340d6e562878d677dfcc024e064ca08c9ac9829358276448535f08e006e753",
+      "mplus_runs\\lcga_k5_lrt100b2000.out": "fa7fb54a37915151b7e6ff14e04c3c636d5a78a8e3aa72399f4d50f8e1ac38a5"
+    },
+    "primary_runs": {
+      "1": "lcga_k1.out",
+      "2": "lcga_k2.out",
+      "3": "lcga_k3_lrt100.out",
+      "4": "lcga_k4_lrt100.out",
+      "5": "lcga_k5_lrt100b2000.out"
+    },
+    "sensitivity_runs": "mplus_runs/lcga_k3.out, lcga_k4.out, lcga_k5.out (first pass, LRTSTARTS 0 0 40 8)"
+  },
+  "final_conclusion_block": {
+    "verified_at": "2026-12-26 12:05:18",
+    "report": "../LCGA_Mplus复核与模型选择结论_1226.md",
+    "recommendation": "K=4 main model (pending PI approval); K=3 rejected; K=5 not adopted",
+    "hashes": {
+      "../../LCGA_Mplus复核与模型选择结论_1226.md": "595a7d7abf9b62c94e5ec85ff7f654582d4542aa9de8cf676fab3938014f074c",
+      "LCGA模型选择证据包_1226.xlsx": "74231cd5d0614134762e616fa9d702ddef9ead03232cfb0a66c63dc809de4e00",
+      "LCGA_model_selection_source_data.xlsx": "117989709c762f0803d6d44abf2242ed2fc56c18982c42d82417cea39603d67b",
+      "make_evidence_xlsx.py": "46912068c4aea24ca814b763ef1132e64e79e7bad0831303bd595a2ae770114a",
+      "make_source_data.py": "d57059a5a983255f2c02e375508c41b506fd1e9d23eb87df0899b8f1de80b0b2",
+      "parse_mplus.py": "8dd003f9c944f4693600ffd69585d0ef928e3de6b30da95c258cdc45e8c4e1ab",
+      "finalize_mplus.py": "421e99813731add483716d8abb96856cc688a373134bb58c1fadd86f15f62dd4",
+      "mplus_fit_summary.csv": "d06bf7df620ebdd9b2bc450ca73bd480f44eea97645891626b353f02e9159cb1",
+      "mplus_lmr_blrt_summary.csv": "ed4ac0e7fd0cb3fab6887c83770f8a719a1b602c17336dd617c5dabdadf5e048",
+      "mplus_vs_python.csv": "304b724488281c95fceb516c177197613f81a33a3e839f1065998d70fb3678b5",
+      "mplus_all_runs_summary.csv": "e59888b6feffe1f129ad1b7f94c9a92f8d8a50f8f33e4a07660670ef0e2353f2",
+      "candidate_evidence.csv": "507b219df3cca38ead91ebcdce0c15978ce2ec2c3fef1d4647c4c8d0ba29693a",
+      "fit_summary_K1_K5_full.csv": "02a4fc6a97f49ea918fa378bc9b4fd6e4dcab49c2c2eba10bdb273418d67abda",
+      "lmr_blrt_status_summary.csv": "afb947fe2da098308da2cbc5043085ca7b5f5424b23b8801ac580411c213afce",
+      "recommendation.json": "ba7ca2dc86c059dcea3b6f4e0e5e03aa3b2fcc61071e96fe32f173a86455058e",
+      "README.md": "70615b2a339c5ddefdfbeaee0564b402f9013b87a5ea333bb53b065e3f0952fe",
+      "mplus_templates/README.md": "78dbfdb05636664c43d4433145f4a93d29358789f7baf2cc9f3ef3b7c317c1ae"
+    },
+    "updated_at": "2026-12-26 12:06:08"
+  }
+}

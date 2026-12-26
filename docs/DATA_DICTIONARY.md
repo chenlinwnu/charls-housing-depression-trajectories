@@ -115,23 +115,23 @@ The key `k = ID[0:9] + ID[-2:]` harmonises the 11-digit 2011 identifier with the
 | `ID`, `householdID` | Identifiers |
 | `cesd11`, `cesd13`, `cesd15` | Observed CES-D-10 scores |
 | `env_level`, `env_score` | Baseline exposure |
-| `traj_class` | Modal class assignment (1 = low-decreasing, 2 = stable-moderate, 3 = rising-high) |
+| `traj_class` | Modal class assignment (K = 4 free-proportion model: 1 = moderate-decreasing [reference], 2 = very-low stable-decreasing, 3 = high-rising, 4 = high-steep rising [primary contrast]) |
 | `traj_prob` | Maximum posterior probability |
-| `p1`, `p2`, `p3` | Posterior class probabilities (sum to 1; used for posterior-draw imputation and entropy/AvePP calculations) |
+| `p1`, `p2`, `p3`, `p4` | Posterior class probabilities (sum to 1; used for posterior-draw imputation and entropy/AvePP calculations) |
 
 ## `sens_S*_posterior.csv`
 
-Same structure as `traj_main_posterior.csv` for the three re-screened cohorts (S1: 10-item ≥12; S2: 9-item ≥10; S3: 9-item ≥9), each with its own refitted 3-class LCGA.
+Same structure as `traj_main_posterior.csv` for the three re-screened cohorts (S1: 10-item ≥12; S2: 9-item ≥10; S3: 9-item ≥9), each with its own refitted K = 4 free-proportion LCGA.
 
 ## Aggregate outputs
 
 | File | Content |
 |---|---|
 | `results_cross.json` | Cross-sectional logistic models (sleep and depression outcomes, Models 1–3, stratum dummies, trend, continuous, interaction) |
-| `results_lcga.json` | Fit statistics K = 1–5, 3-class parameters with cluster-robust SEs, observed means, cross-tabulation of class by environmental stratum |
+| `results_lcga.json` | Fit statistics K = 1–5 (VLMR/adjusted LMR/BLRT from Mplus 8.3, Python cross-check), K = 4 parameters with cluster-robust SEs, observed means, threshold crossing, cross-tabulation of class by environmental stratum |
 | `results_mnlogit.json` | Two-step multinomial models including the anxiety-proxy specification and earlier interaction estimates (superseded by `results_inter.json`) |
-| `results_onestep.json` | One-step joint LCGA + covariate models (categorical, trend, continuous) |
+| `results_onestep.json` | One-step joint K = 4 LCGA + covariate models with free class intercepts (categorical, trend, continuous) |
 | `results_main2.json` | Main multinomial ladder (no anxiety proxy), sensitivity analyses S4–S8, posterior-draw imputation, continuous CES-D-15 endpoint, PCA-reweighted score, S9 feasibility |
-| `results_sens_cohorts.json` | Re-screened cohorts S1–S3: refitted LCGA and adjusted multinomial models |
+| `results_sens_cohorts.json` | Re-screened cohorts S1–S3: refitted K = 4 free-proportion LCGA (convergence, hits, min share) and adjusted multinomial models for all class contrasts |
 | `results_inter.json` | Exploratory interactions and sex-stratified continuous models under the main covariate set (n = 1,852) |
 | `numbers.json` | Assembled numbers used in the manuscript: Table 1 cells, results objects, descriptive CES-D-10 means by stratum (`desc_env_1855`) |

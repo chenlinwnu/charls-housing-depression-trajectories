@@ -6,11 +6,13 @@ abstract: >-
   2011, 2013 and 2015 waves of the China Health and Retirement Longitudinal
   Study (CHARLS). The study builds a household residential environmental
   quality score (cooking fuel, tap water, building structure), identifies
-  depressive-symptom trajectories over three waves with latent class growth
-  analysis among 1,910 short-sleeping adults without baseline depressive
-  symptoms, and relates baseline environmental quality to trajectory-class
-  membership with multinomial logistic regression, exploratory interactions
-  and nine pre-specified sensitivity analyses. Individual-level CHARLS data
+  depressive-symptom trajectories over three waves with a free-proportion
+  latent class growth analysis (K = 4 main model, selected with Mplus 8.3
+  likelihood-ratio tests and bootstrap tests) among 1,910 short-sleeping
+  adults without baseline depressive symptoms, and relates baseline
+  environmental quality to trajectory-class membership with multinomial
+  logistic regression, exploratory interactions and pre-specified sensitivity
+  analyses. Individual-level CHARLS data
   are not redistributed; the repository contains analysis code, a data
   dictionary, aggregate results, figures, tables and source data.
 authors:
@@ -20,8 +22,8 @@ authors:
   - family-names: "Chen"
     given-names: "Li"
     affiliation: "西北师范大学心理学院，甘肃省行为与心理健康重点实验室"
-version: "1.0.0"
-date-released: "2026-12-24"
+version: "1.2.0"
+date-released: "2026-12-26"
 license: MIT
 keywords:
   - CHARLS

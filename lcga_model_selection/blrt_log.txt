@@ -1,0 +1,21 @@
+===== BLRT log (K=2,3,4) =====
+BLRT (parametric bootstrap) for the corrected free-pi LCGA
+date 2026-12-25 23:48:30 | python 3.8.8 | numpy 1.24.4 | cpus 8
+data E:\毕业以后的心理学院\韩祚君的研究指导方案\5-Nature Communication\analysis\upstream\cohort_with_env.csv n = 1910 | master seed 20261226
+K refit starts: 2 split starts per K-1 class + random {2: 2, 3: 2, 4: 2, 5: 2}; K-1 refit: truth + 2 random
+EM settings for bootstrap refits: tol 1e-06, max_iter 200
+B per comparison: {2: 500, 3: 500, 4: 500, 5: 500}
+K=2 vs 1: LRT_obs 1149.92 | boot mean 3.98 sd 3.16 median 3.28 q95 9.78 q99 14.56 max 18.69 | #>=obs 0/500 | p (cnt+1)/(B+1) = 0.0020 | time 98s
+K=3 vs 2: LRT_obs 181.80 | boot mean 5.10 sd 3.20 median 4.35 q95 11.62 q99 15.35 max 20.12 | #>=obs 0/500 | p (cnt+1)/(B+1) = 0.0020 | time 221s
+K=4 vs 3: LRT_obs 73.97 | boot mean 5.84 sd 3.33 median 5.15 q95 12.15 q99 16.03 max 23.77 | #>=obs 0/500 | p (cnt+1)/(B+1) = 0.0020 | time 417s
+total 736.3 s
+
+===== BLRT log (K=5) =====
+BLRT (parametric bootstrap) for the corrected free-pi LCGA
+date 2026-12-26 00:01:26 | python 3.8.8 | numpy 1.24.4 | cpus 8
+data E:\毕业以后的心理学院\韩祚君的研究指导方案\5-Nature Communication\analysis\upstream\cohort_with_env.csv n = 1910 | master seed 20261226
+K refit starts: 2 split starts per K-1 class + random {2: 2, 3: 2, 4: 2, 5: 2}; K-1 refit: truth + 2 random
+EM settings for bootstrap refits: tol 1e-06, max_iter 200
+B per comparison: {2: 500, 3: 500, 4: 500, 5: 500}
+K=5 vs 4: LRT_obs 35.91 | boot mean 7.23 sd 3.74 median 6.42 q95 14.19 q99 18.03 max 24.65 | #>=obs 0/500 | p (cnt+1)/(B+1) = 0.0020 | time 672s
+total 672.3 s

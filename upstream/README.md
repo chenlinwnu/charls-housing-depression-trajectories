@@ -7,7 +7,8 @@ These scripts rebuild the individual-level working files that the analysis scrip
 | `00_build_sleep_cohort.py` | `$CHARLS_RAW_DIR/2011/health_status_and_functioning.dta`, `2013/`, `2015/` | `cohort_high_risk.csv` (17,596 rows), `flow.csv` | high-risk cohort (baseline <6 h and CES-D-10 <10): **1,910**; 2013 measured 1,460, 2015 measured 1,405, both waves 1,193 |
 | `01_build_env_score.py` | `$CHARLS_RAW_DIR/2011/housing_characteristics.dta` (+ 2012/2013/2015 for audit), `cohort_high_risk.csv` | `env_score_2011_household.csv` (10,081 households; 9,835 scored), `cohort_with_env.csv`, audit workbook | cohort with score: **1,855**; poor 487 / middle 439 / good 929 |
 | `03_build_cohort_cesd9.py` | `$CHARLS_RAW_DIR/2011–2015` health files | `cohort_cesd9.csv` | 9-item CES-D (sleep item `dc015` removed): ≥9 cohort **2,120**, ≥10 cohort **2,378** |
-| `lcga_core.py` | imported by `03_lcga_fit.py`, `06_onestep.py`, `08_sens_cohorts.py` | — | LCGA EM engine (three linear time points t = 0/2/4, FIML, class-invariant residual variance, cluster-robust covariance) |
+| `lcga_core.py` | imported by `03_lcga_fit.py`, `06_onestep.py`, `08_sens_cohorts.py` | — | free-proportion LCGA EM engine (three linear time points t = 0/2/4, within-class, time-invariant residual variances allowed to differ across classes, FIML, cluster-robust covariance) |
+| `lcga_core_fixedpi_legacy.py` | archived only (not imported by any main script) | — | previous fixed-proportion EM engine kept for provenance |
 | `build_env_excel.py` | helper for `01_build_env_score.py` | audit workbook `研究一_环境指标对照与综合评分.xlsx` | — |
 
 ## Key definitions implemented here

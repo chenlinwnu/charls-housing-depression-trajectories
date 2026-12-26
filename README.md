@@ -10,7 +10,7 @@ This repository contains the complete analysis pipeline, aggregate results, figu
 
 1. builds a household **residential environmental quality score** from three equally weighted 2011 CHARLS indicators (cooking fuel, tap water, building structure);
 2. identifies **heterogeneous depressive-symptom trajectories** across 2011, 2013 and 2015 with latent class growth analysis (LCGA) among middle-aged and older adults who were **short sleepers (<6 h/night) without baseline depressive symptoms**;
-3. estimates the association between baseline environmental quality and **trajectory-class membership** with multinomial logistic regression (Models 1–3), plus exploratory interactions and nine pre-specified sensitivity analyses.
+3. estimates the association between baseline environmental quality and **trajectory-class membership** (primary contrast: high-steep rising class vs the moderate-decreasing reference class) with multinomial logistic regression (Models 1–3), plus exploratory interactions and the pre-specified sensitivity analyses refitted under the K = 4 model.
 
 **Individual-level data are not redistributed.** CHARLS is a publicly accessible survey; its data use agreement does not allow redistribution of participant-level files. The repository therefore tracks code, documentation, aggregate `.json` results, figures, three-line tables and aggregate Source Data workbooks only. See §4 for how to obtain CHARLS data and rebuild the individual-level working files.
 
@@ -23,11 +23,11 @@ This repository contains the complete analysis pipeline, aggregate results, figu
 | High-risk cohort (baseline <6 h sleep and CES-D-10 <10) | **1,910** |
 | With both follow-ups (2013 and 2015) | **1,193** (62.5%) |
 | With a residential environmental quality score | **1,855** (poor 487 / middle 439 / good 929) |
-| Trajectory model | 3-class linear LCGA over t = 0/2/4 years, FIML, class-invariant residual variance; custom EM (`upstream/lcga_core.py`) |
-| Classes (posterior-probability shares) | low-decreasing 34.4%, stable-moderate 34.9%, rising-high 30.6% |
+| Trajectory model | 4-class free-proportion linear LCGA over t = 0/2/4 years, FIML, within-class, time-invariant residual variances that were allowed to differ across classes; Mplus 8.3 (MLR, TECH11/TECH14) model selection verified by Python (`upstream/lcga_core.py`) |
+| Classes (model-estimated shares; modal counts) | moderate-decreasing 43.7% (999), very-low stable-decreasing 8.9% (146), high-rising 35.3% (596), high-steep rising 12.1% (169) |
 | Exposure–class model | Multinomial logistic regression, poor stratum as reference, cluster-robust SE by household; n = 1,855 (Model 1), 1,853 (Model 2), 1,852 (Model 3) |
 
-**Key estimates (rising-high vs low-decreasing; good vs poor stratum):** unadjusted OR 0.589 (95% CI 0.443–0.783, *P* < 0.001); adjusted for demographics and health behaviours (Model 3) OR 0.803 (0.581–1.111, *P* = 0.185); continuous score per 10 points, Model 3 OR 0.943 (0.898–0.990, *P* = 0.019); trend per grade OR 0.899 (0.765–1.057, *P* = 0.199). Exploratory product terms were not significant (environment × sex *P* = 0.851; environment × sleep hours *P* = 0.079). Across the nine pre-specified sensitivity analyses the adjusted odds ratios ranged from 0.53 to 0.90, with *P* values between 0.016 and 0.586; the manuscript therefore describes the association as **weak, directionally consistent but not robust enough for confirmatory or policy use**.
+**Key estimates (high-steep rising vs moderate-decreasing; good vs poor stratum):** unadjusted OR 0.578 (95% CI 0.394–0.848, *P* = 0.005); adjusted for demographics and health behaviours (Model 3) OR 0.868 (0.558–1.351, *P* = 0.531); continuous score per 10 points, Model 3 OR 0.954 (0.893–1.020, *P* = 0.166); trend per grade OR 0.931 (0.745–1.164, *P* = 0.531). Exploratory product terms were not significant (environment × sex likelihood-ratio *P* = 0.941; environment × sleep hours *P* = 0.719). Across the twelve completed sensitivity analyses the adjusted odds ratios ranged from 0.46 to 1.11 and none was statistically significant (*P* = 0.089–0.742); the manuscript therefore describes the association as **directionally consistent in the crude model but weak and not statistically robust after adjustment**.
 
 ## 3. Repository layout
 
@@ -119,11 +119,11 @@ python 11_tables.py                          # -> tables/Tables_1-3.docx, source
 
 ## 6. Methods notes and known limitations
 
-- **Trajectory model.** Three-class linear LCGA with class-invariant residual variance, FIML for item non-response (all 1,910 retained), 80 random starts for K = 1–5. The EM algorithm and cluster-robust covariance are implemented in `upstream/lcga_core.py` (no Mplus licence available).
-- **LMR-LRT and BLRT were not computed** and are reported as NA in Table 2. Both require Mplus re-estimation before submission; a bootstrap implementation was attempted and discarded as unreliable.
-- **Classification error.** The primary multinomial models use modal class assignment. Two alternative estimators are reported: a one-step joint model with covariates in the class-probability model, and a posterior-probability multiple-imputation estimator (30 random draws, Rubin's rules) that approximates BCH/three-step correction.
+- **Trajectory model.** K = 4 free-proportion linear LCGA with class-specific intercepts and slopes, within-class, time-invariant residual variances that were allowed to differ across classes, and FIML for item non-response (all 1,910 retained). Model selection (K = 1–5) was performed in Mplus 8.3 and verified with the independent Python EM implementation in `upstream/lcga_core.py`; the Mplus evidence pack is in `lcga_model_selection/`.
+- **LMR-LRT and BLRT** were computed in Mplus 8.3 (TECH11/TECH14): K = 4 vs K = 3 VLMR *P* = 0.007, adjusted LMR *P* = 0.008, BLRT *P* < 0.001; K = 5 vs K = 4 adjusted LMR *P* = 0.726 with local-maximum warnings in 1,113 of 1,973 valid bootstrap draws. K = 5 was judged unstable and not selected.
+- **Classification error.** The primary multinomial models use modal class assignment from the K = 4 posterior. Two alternative estimators are reported: a one-step joint model with covariates and free class intercepts in the class-probability model, and a posterior-probability multiple-imputation estimator (100 random draws, seed 20261223, Rubin's rules) that approximates BCH/ML3 correction.
 - **Sleep-aid sensitivity (S9)** could not be estimated because the 2011 questionnaire did not ask about sleep-aid use for the full cohort (only 87 respondents were asked and none reported use).
-- **Expression of the exposure.** The environmental score was measured at baseline only; it is a proxy for long-term cumulative household conditions and cannot capture moves or renovations. The continuous-score association reaches significance while the categorical contrast does not; this is interpreted as a power/functional-form issue, not as evidence of a protective effect.
+- **Expression of the exposure.** The environmental score was measured at baseline only; it is a proxy for long-term cumulative household conditions and cannot capture moves or renovations. In the K = 4 model neither the categorical nor the continuous-score association remained significant after adjustment; the crude protective-direction association is interpreted as confounded by demographic composition and not as a causal protective effect.
 - **Upstream scripts** in `upstream/` are the team's shared cohort/environment construction code (lightly path-parameterised for this repository); the variable-specific construction of the diagnostic cut-offs is documented in the manuscript Methods.
 
 ## 7. Licence and contact

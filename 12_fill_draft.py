@@ -23,7 +23,7 @@ from docx.text.paragraph import Paragraph
 HERE = os.path.dirname(os.path.abspath(__file__))
 BASE = os.path.dirname(HERE)
 SRC = os.path.join(BASE, "NatureCommunications论文中文底稿.docx")
-DST = os.path.join(BASE, "NatureCommunications论文中文底稿_1225修订版b.docx")
+DST = os.path.join(BASE, "NatureCommunications论文中文底稿_1226K4主模型版.docx")
 sys.path.insert(0, HERE)
 import docxkit            # noqa: E402
 import importlib.util
@@ -42,16 +42,17 @@ ABSTRACT = (
     "中老年人睡眠问题与抑郁症状的关联已获广泛证实，但不利居住环境是否与短睡高危人群的抑郁症状转化轨迹相关，"
     "尚缺乏前瞻队列证据。本研究利用中国健康与养老追踪调查（CHARLS）2011、2013 与 2015 年三波数据，"
     "以做饭燃料、饮用水与建筑结构三项家户指标构建百分制居住环境质量评分，在基线短睡（每晚不足 6 小时）"
-    "且抑郁筛查未达阈值的 1,910 名中老年人中，以潜类别增长模型识别抑郁症状转化轨迹，并检验基线环境质量与轨迹归属的关联。"
-    "模型估计三类轨迹的份额为低位下降类 34.4%、平稳维持类 34.9%、快速上升类 30.6%"
-    "（按最大后验概率指派分别为 701、736、473 人）；快速上升类模型预测 CES-D-10 由 6.14 升至 13.46，"
-    "在 2015 年可观测的该指派类参与者中 83.4%（327/392）达到 10 分阈值。与居住环境质量最好组相比，"
-    "最差组归入快速上升类的未调整比值比为 1.70（95% CI 1.28–2.26，P<0.001）；校正人口学变量与健康行为后"
-    "关联减弱且不显著（OR 1.25，95% CI 0.90–1.72，P=0.185；趋势检验 P=0.199），连续评分每升高 10 分"
-    "与归入快速上升类的概率低 6%（OR 0.94，95% CI 0.90–0.99，P=0.019）。环境评分与性别、睡眠时长的交互作用"
-    "均未检出（乘积项 P=0.851 与 0.079）；九项预设敏感性分析中七项按原计划完成，点估计方向与主分析一致"
-    "（调整后 OR 0.53–0.90），但统计显著性不一致；第③项未完成，改做事后连续结局分析，第⑨项因 2011 年未对全队列询问助眠药物使用而无法执行。"
-    "上述结果表明，基线居住环境质量与短睡中老年人快速上升的抑郁症状轨迹仅呈弱且不稳健的关联，"
+    "且抑郁筛查未达阈值的 1,910 名中老年人中，以自由比例（free mixing proportions）线性潜类别增长模型识别抑郁症状转化轨迹，"
+    "并检验基线环境质量与轨迹归属的关联。模型估计四类轨迹：中低起点下降类 43.7%、极低起点平稳下降类 8.9%、"
+    "较高起点上升类 35.3% 与较高起点快速上升类 12.1%（按最大后验概率指派分别为 999、146、596、169 人）；"
+    "以中低起点下降类为参照，较高起点快速上升类模型预测 CES-D-10 由 6.26 升至 17.09，"
+    "在 2015 年可观测的该指派类参与者中 92.3%（131/142）达到 10 分阈值。与居住环境质量最好组相比，"
+    "最差组归入较高起点快速上升类的未调整比值比为 0.57（95% CI 0.39–0.85，P=0.005）；校正人口学变量与健康行为后"
+    "减弱且不显著（OR 0.87，95% CI 0.56–1.35，P=0.531；趋势检验 P=0.531），连续评分每升高 10 分的调整 OR 为 0.95"
+    "（95% CI 0.89–1.02，P=0.166）。环境评分与性别、睡眠时长的交互均未检出（似然比检验 P=0.941 与 0.719）；"
+    "十二项敏感性分析（含以自由比例 K=4 模型重拟合的三项切点队列）调整后 OR 为 0.46–1.11，均不显著；"
+    "第⑨项因 2011 年未对全队列询问助眠药物使用而无法执行。上述结果表明，基线居住环境质量与短睡中老年人快速上升的"
+    "抑郁症状轨迹之间的关联在未调整时为保护方向，校正后减弱且不显著，多数敏感性分析方向一致但均不显著，"
     "尚不足以单独作为分级预防的筛选依据，需经多波暴露重建与外部验证后再评估其政策价值。"
 )
 
@@ -85,23 +86,27 @@ INTRO3 = (
 
 INTRO4 = (
     "在本研究中，我们利用 CHARLS 2011—2015 年三波数据{{17}}，在基线短睡且无显著抑郁症状的队列中刻画抑郁症状转化轨迹，"
-    "并检验基线居住环境质量与轨迹归属的关联。在 1,910 名基线短睡且无显著抑郁症状的中老年人中，三波潜类别增长模型估计出"
-    "三类轨迹（模型估计份额：低位下降 34.4%、平稳维持 34.9%、快速上升 30.6%）；快速上升类在 2015 年可观测的该指派类"
-    "参与者中 83.4%（327/392）达到 10 分阈值。与居住环境质量最好组相比，最差组归入快速上升类的未调整 OR 为 1.70"
-    "（95% CI 1.28–2.26），校正人口学与健康行为后减弱为 1.25（0.90–1.72，P=0.185），连续评分每 10 分的调整 OR 为 0.94"
-    "（0.90–0.99）；环境与性别、睡眠时长的交互均未检出；九项预设敏感性分析中七项按原计划完成，点估计方向与主分析一致"
-    "（调整后 OR 0.53–0.90），但统计显著性不一致；第③项未完成，改做事后连续结局分析，第⑨项因 2011 年未对全队列询问助眠药物使用而无法执行。"
+    "并检验基线居住环境质量与轨迹归属的关联。在 1,910 名基线短睡且无显著抑郁症状的中老年人中，自由比例潜类别增长模型估计出"
+    "四类轨迹（模型估计份额：中低起点下降 43.7%、极低起点平稳下降 8.9%、较高起点上升 35.3%、较高起点快速上升 12.1%）；"
+    "以中低起点下降类为参照，较高起点快速上升类在 2015 年可观测的该指派类参与者中 92.3%（131/142）达到 10 分阈值。"
+    "与居住环境质量最好组相比，最差组归入较高起点快速上升类的未调整 OR 为 0.57（95% CI 0.39–0.85），"
+    "校正人口学与健康行为后为 0.87（0.56–1.35，P=0.531），连续评分每 10 分的调整 OR 为 0.95（0.89–1.02，P=0.166）；"
+    "环境与性别、睡眠时长的交互均未检出（似然比检验 P=0.941 与 0.719）；十二项敏感性分析（含以自由比例 K=4 模型"
+    "重拟合的三项切点队列）调整后 OR 为 0.46–1.11，均不显著；第⑨项因 2011 年未对全队列询问助眠药物使用而无法执行。"
 )
 
 DISC1 = (
     "本研究在基线短睡且无显著抑郁症状的中老年队列中，以三波重复测量刻画抑郁症状转化轨迹，并检验基线居住环境质量"
-    "与轨迹归属的关联。三波潜类别增长模型在 1,910 名参与者中估计出三类轨迹（模型估计份额）：快速上升类 30.6%"
-    "（按最大后验概率指派 473 人，占 24.8%），其模型预测 CES-D-10 由 6.14 升至 13.46，2015 年该指派类可观测者中"
-    "83.4%（327/392）已达 10 分阈值；平稳维持类 34.9%（736 人，38.5%），三期预测均值 6.14、6.46、6.78，均低于阈值；"
-    "低位下降类 34.4%（701 人，36.7%），预测均值由 4.25 缓降至 2.88。基线居住环境质量与快速上升轨迹的关联在未调整时"
-    "为 OR 1.70（95% CI 1.28–2.26），校正人口学与健康行为后减弱至 1.25（0.90–1.72，P=0.185），连续评分每升高 10 分"
-    "的调整 OR 为 0.94（0.90–0.99，P=0.019）。与同一数据中的横断面结果（环境评分每 10 分与抑郁症状检出 OR 0.90）相比，"
-    "纵向关联明显更弱，提示横断面估计可能因暴露与结局同期测量而偏高，也可能混入社会经济地位与城乡差异的残余混杂；"
+    "与轨迹归属的关联。四类自由比例潜类别增长模型在 1,910 名参与者中估计出四类轨迹（模型估计份额）：中低起点下降类 43.7%"
+    "（按最大后验概率指派 999 人，占 52.3%），预测 CES-D-10 由 5.41 缓降至 4.18；极低起点平稳下降类 8.9%（146 人，7.6%），"
+    "预测由 2.40 降至 1.69，两期预测均在阈值以下；较高起点上升类 35.3%（596 人，31.2%），预测由 6.10 升至 9.68，"
+    "2015 年该指派类可观测者中 56.0%（270/482）已达 10 分阈值；较高起点快速上升类 12.1%（169 人，8.8%），其模型预测 "
+    "CES-D-10 由 6.26 升至 17.09，2013 年该指派类可观测者中 72.1%（106/147）、2015 年 92.3%（131/142）达到 10 分阈值。"
+    "基线居住环境质量与较高起点快速上升类的关联在未调整时为 OR 0.57（95% CI 0.39–0.85），校正人口学与健康行为后减弱至 "
+    "0.87（0.56–1.35，P=0.531），连续评分每升高 10 分的调整 OR 为 0.95（0.89–1.02，P=0.166）；其余类别对参照类的对比"
+    "均不显著（较高起点上升类调整 OR 1.05，95% CI 0.79–1.38；极低起点平稳下降类 1.19，0.72–1.96）。"
+    "与同一数据中的横断面结果（环境评分每 10 分与抑郁症状检出 OR 0.90）相比，纵向关联在粗模型中方向一致但校正后不显著，"
+    "提示横断面估计可能因暴露与结局同期测量而偏高，也可能混入社会经济地位与城乡差异的残余混杂；"
     "这并不否定居住环境与情绪健康的关联，而是提示在以轨迹为结局、且已校正教育与城乡后，其独立贡献有限。"
 )
 
@@ -111,15 +116,16 @@ DISC2 = (
     "既有机制研究提示，不利居住条件可能通过氧化应激、慢性炎症、下丘脑—垂体—肾上腺轴激活、躯体共病加重与户外活动受限"
     "等路径削弱情绪调节储备；睡眠问题可能在这一链条中同时作为环境效应的靶点与抑郁转化的前驱信号。然而本研究未测量炎症、"
     "激素或神经影像指标，也未纳入绿地可达性与社会连接等保护性维度，因而不能对上述路径作机制检验。交互检验未检出环境评分"
-    "与性别（乘积项 P=0.851）、与睡眠时长（P=0.079）的交互，提示在本样本中环境劣势并未特异性地放大女性或更短睡眠者的风险；"
-    "但交互检验的功效受样本量限制（1,852 人、快速上升类 461 例），阴性结果只能判为“本次未检出”，不足以断定不存在异质性；"
-    "男性分层中连续评分达显著（OR 0.92，95% CI 0.86–0.99）而女性不显著的情形，也需在更大样本中复验。"
+    "与性别（似然比检验 P=0.941）、与睡眠时长（P=0.719）的交互，提示在本样本中环境劣势并未特异性地放大女性或更短睡眠者的风险；"
+    "但交互检验的功效受样本量限制（1,852 人、较高起点快速上升类约 167 例），阴性结果只能判为“本次未检出”，不足以断定"
+    "不存在异质性；性别分层中男性（OR 0.94，95% CI 0.84–1.04）与女性（0.97，0.89–1.06）连续评分均不显著，"
+    "亦未见一个亚组显著而另一个不显著的格局。"
 )
 
 DISC3 = (
     "实践层面，做饭燃料清洁化、饮水安全工程与住房稳固性改善均为可操作的公共政策靶点{{13}}。鉴于调整后关联不显著"
-    "且对切点敏感，现有证据尚不支持将居住环境作为独立筛选指标；仅当多波暴露重建与外部验证支持其独立效应后，"
-    "面向短睡高危人群的“睡眠—环境—情绪”联合筛查路径才可考虑把有限资源优先投向环境劣势与睡眠风险叠加者。"
+    "且在不同敏感性分析间效应量不稳定，现有证据尚不支持将居住环境作为独立筛选指标；仅当多波暴露重建与外部验证支持其"
+    "独立效应后，面向短睡高危人群的“睡眠—环境—情绪”联合筛查路径才可考虑把有限资源优先投向环境劣势与睡眠风险叠加者。"
     "需要强调的是，本研究为观察性关联，且基线环境评分与含基线在内的轨迹同期测量，不构成“暴露先于结局”的时序证据；"
     "结论应表述为“与抑郁症状上升轨迹相关”，不写成“导致临床抑郁发病”。"
 )
@@ -130,10 +136,13 @@ DISC4 = (
     "第三，短睡由单条目自评时长界定{{25}}，时长充足不等于睡眠质量良好，且抑郁筛查量表中的睡眠条目与暴露存在语义重叠，"
     "残余准则污染不能完全排除；已以剔除该条目的九条目口径作敏感性对照。第四，基线排除抑郁并控制基线连续得分，"
     "仅能切断基线时点的回溯路径，每 2—4 年一次的测量无法捕捉睡眠与情绪的日间双向循环{{6}}。第五，交互检验的统计效力"
-    "受样本量限制，阴性结果只能判为本次未检出。第六，队列仅保留随访可测者，已以协变量多重插补与逆概率加权作敏感性对照"
-    "（方向一致）。第七，童年逆境与生命历程应激暴露在数据中无相应测量{{14}}，未能纳入模型。第八，三类轨迹的分类分离度有限"
-    "（Entropy 0.458，平均后验概率 0.727），后验指派本身包含不确定性；虽以一步法联合模型与后验概率抽样填补作近似校正，"
-    "类别归属仍应视为近似刻画，需在独立样本中验证类别结构。"
+    "受样本量限制（1,852 人、较高起点快速上升类约 167 例），阴性结果只能判为本次未检出。第六，队列仅保留随访可测者，"
+    "已以协变量多重插补与逆概率加权作敏感性对照（方向一致）。第七，童年逆境与生命历程应激暴露在数据中无相应测量{{14}}，"
+    "未能纳入模型。第八，四类轨迹的分类分离度有限（Entropy 0.556，平均后验概率 0.727，各类平均后验概率 0.70–0.82，"
+    "最小类占 8.9%），后验指派本身包含不确定性；虽以一步法联合模型与后验概率抽样填补（100 次）作近似校正，"
+    "类别归属仍应视为近似刻画，需在独立样本中验证类别结构。此外，五类解的最小类仅 3.7%（n=69）且自助抽样中出现大量局部极大警告，"
+    "四类选择虽获 K=4 对 K=3 的正式似然比检验支持，但并非所有拟合指标一致最优（BIC 在 5 类最低、Entropy 在 5 类最高），"
+    "类别数的最终确定依赖稳定性与可识别性的综合判断。"
 )
 
 DISC5 = (
@@ -201,26 +210,32 @@ M_STAT1 = (
 )
 
 M_STAT2 = (
-    "纵向部分以 2011、2013、2015 年三波抑郁量表得分拟合潜类别增长模型（线性增长、类内残差方差固定、FIML），依次拟合"
-    " 1—5 类；每个 K 以 80 组随机起点迭代（主分析随机种子 20261029+K）以降低局部最优风险。类别数依据 AIC、BIC、aBIC、"
-    "Entropy、平均后验概率（AvePP）、最小类别占比与类别形态的可解释性综合判定，Entropy>0.70 仅作参考而非硬门槛；"
-    "3 类解的 Entropy 为 0.458、AvePP 为 0.727，分类分离度有限，已在结果与讨论中如实说明。LMR-LRT 与 BLRT 需在支持该类检验"
-    "的软件中实现，本次计算环境未能获得可靠估计（见 Code Availability），表 2 以 NA 标注，为投稿前必须补齐的项目。"
-    "主分析按最大后验概率指派类别并拟合多项 Logistic 回归（以低位下降类为参照结局、环境差组为参照暴露）；针对分类误差"
-    "另作两种校正并与主分析并列报告：其一为一步法联合模型（协变量直接进入类别概率模型），其二为以后验概率 30 次随机抽样"
-    "填补（随机种子 20261223，Rubin 规则合并）的近似分类误差校正——该法仅基于后验概率填补，不是 BCH 或三步法的正式实现，"
-    "也未额外传播分类不确定性。以轨迹类别为因变量、环境分组为核心自变量拟合多项 Logistic 回归，报告 OR 与 95%CI，并作"
-    "剂量—反应趋势检验（分档与每 10 分），标准误按 householdID 聚类稳健。探索性检验纳入“性别×环境评分”与"
-    "“环境评分×睡眠时长”两个交互项（乘积项似然比检验 df=2）；因本队列均为短睡者，后者仅考察短睡者内部的时长梯度。"
+    "纵向部分以 2011、2013、2015 年三波 CES-D-10 得分（t=0、2、4）拟合自由比例线性潜类别增长模型：类内截距与斜率固定"
+    "（LCGA）、类内残差方差跨时点相等且允许类间不同（within-class, time-invariant residual variances that were allowed "
+    "to differ across classes）、类间残差协方差为 0、混合比例自由估计（每个类别一个截距），以全信息最大似然（FIML）处理缺失；"
+    "依次拟合 1—5 类。正式模型选择在 Mplus 8.3 中完成（TYPE=MIXTURE；ESTIMATOR=MLR；STARTS=1,000 200，K=1 为 500 100；"
+    "TECH11 与 TECH14 提供 VLMR、校正 LMR 与 BLRT；LRTSTARTS=0 0 100 20，K=2 为 0 0 40 8；BLRT 自助抽样 K=2–4 为 1,000 次、"
+    "K=5 为 2,000 次）；同时以独立编写的 Python 自由比例 EM 算法复核（每个 K 使用多起点，参数、对数似然与最大后验指派一致，"
+    "|ΔLL|≤0.0004）。类别数依据信息准则、VLMR/校正 LMR/BLRT、Entropy、AvePP、最小类别占比与类别形态的可解释性综合判定，"
+    "不要求所有指标一致最优。最终采用 4 类解并冻结为主模型：参照类为中低起点下降类（class 1，份额最大），"
+    "主要对比为较高起点快速上升类（class 4）对参照类；其余类别对参照类的对比完整保存于 Source Data。"
+    "类别归属以最大后验概率指派，并报告各类 Entropy、AvePP、后验概率≥0.8 的比例及 2013、2015 年阈值跨越比例。"
+    "分类误差处理另作两种并与主分析并列报告：其一为一步法联合模型（协变量与自由类别截距直接进入类别概率模型，"
+    "以经验证的 Python 实现拟合）；其二为以后验概率 100 次随机抽样填补（随机种子 20261223，Rubin 规则合并）的近似分类误差"
+    "校正——该法仅基于后验概率填补，不是 BCH 或 ML3 的正式实现，也未额外传播分类不确定性。以类别为因变量、环境分组为核心"
+    "自变量拟合多项 Logistic 回归（参照结局为 class 1，参照暴露为环境差组），同时报告连续评分（每 10 分）与有序趋势"
+    "（差→中→好 0/1/2），标准误按 householdID 聚类稳健。探索性交互检验纳入“性别×环境评分”与“环境评分×睡眠时长”"
+    "两个乘积项（似然比检验 df=3）；因本队列均为短睡者，后者仅考察短睡者内部的时长梯度。"
 )
 
 M_STAT3 = (
-    "敏感性分析。九项预设敏感性分析中七项按原计划完成：①切点改为 CES-D-10≥12 分并重筛队列、重拟合轨迹；②9 条目 CES-D"
-    "（0—27 分）的 ≥10 与 ≥9 两个口径（同一预设条目下的两个敏感性估计，同样重筛重拟合）；④分别纳入 PM2.5 与室内温度；"
-    "⑤进一步校正基线 CES-D-10 连续分；⑥按城乡与性别分层；⑦协变量多重插补（20 次，Rubin 规则合并）；⑧以逆概率加权校正失访。"
-    "第③项原计划为连续得分轨迹模型，未完成，改以 2015 年 CES-D-10 连续得分为结局的线性回归作为事后补充分析，"
-    "在结果与图 5b 中均标注为非预设、不属九项之一；第⑨项剔除基线使用助眠药物者——2011 年问卷未对该题向全队列询问"
-    "（仅 87 人被问及且无人报告服药），无法执行。"
+    "敏感性分析。全部预设敏感性分析均围绕 K=4 主模型重做：①切点改为 CES-D-10≥12 分并重筛队列、以自由比例 K=4 多起点"
+    "重拟合轨迹；②9 条目 CES-D（0—27 分）的 ≥10 与 ≥9 两个口径（同一预设条目下的两个敏感性估计，同样重筛并重拟合）；"
+    "④分别纳入 PM2.5 与室内温度；⑤进一步校正基线 CES-D-10 连续分；⑥按城乡与性别分层；⑦协变量多重插补（20 次，"
+    "Rubin 规则合并）；⑧以逆概率加权校正失访。①—③采用 30 组随机起点分别拟合 4 类轨迹（随机种子 20261241–20261243），"
+    "记录收敛、最佳对数似然命中次数与最小类份额；④—⑧沿用 K=4 主模型的后验指派。第③项原计划为连续得分轨迹模型，未完成，"
+    "改以 2015 年 CES-D-10 连续得分为结局的线性回归作为事后补充分析，在结果与图 5b 中均标注为非预设、不属九项之一；"
+    "第⑨项剔除基线使用助眠药物者——2011 年问卷未对该题向全队列询问（仅 87 人被问及且无人报告服药），无法执行。"
     "另以主成分重新定权重的评分作计分敏感性对照，并报告近似分类误差校正的估计。凡改变入组或计分口径者单独报告样本量，"
     "不与主口径混写。统计检验均为双侧，P 值精确报告；效应量统一报告 95% 置信区间。"
 )
@@ -241,7 +256,8 @@ ETHICS = (
     "本研究使用 CHARLS 公开去标识化数据，不新增人体受试者干预；伦理豁免或备案手续在论文提交前补齐并在文中注明。"
     "观察性研究按 STROBE 清单逐项核对，填写 Nature Communications 要求的 Reporting Summary，并完成行为与社会科学研究"
     "设计模块。研究未预注册；预设敏感性分析第③项未能按原计划以连续得分轨迹模型完成，改以事后（post hoc）连续结局回归"
-    "替代；第⑨项因 2011 年未对全队列询问而无法执行；两项均已在方法、结果与图 5b 中说明，其余七项按原方案完成。"
+    "替代；第⑨项因 2011 年未对全队列询问而无法执行；两项均已在方法、结果与图 5b 中说明，其余敏感性分析均按 K=4 "
+    "自由比例模型重做并在正文报告。"
 )
 
 DATA_AVAIL = (
@@ -256,11 +272,11 @@ DATA_AVAIL = (
 CODE_AVAIL = (
     "本研究使用的数据清洗、环境评分构建与模型拟合代码以 Python 3.8 编写，存放于公开仓库 "
     "https://github.com/chenlinwnu/charls-housing-depression-trajectories（MIT 许可，见 LICENSE）；与修订稿对应的"
-    "代码版本为 v1.1.0 标签。分析环境为 Python 3.8.8（NumPy 1.24.4、pandas 2.0.3、SciPy 1.10.1、statsmodels 0.14.1、"
-    "matplotlib 3.7.5），LCGA 由自编 EM 算法实现（线性三点、类内方差固定、FIML、每个 K 用 80 组随机起点），未使用 Mplus；"
-    "该版本可复现队列与环境评分构建、横断面 Logistic、LCGA 拟合、多项 Logistic、交互检验、七项按原计划完成的预设敏感性分析、"
-    "事后连续结局分析及全部图表与 Source Data。论文接收后归档至 Zenodo 取得 DOI。LMR-LRT 与 BLRT 未获得可靠估计，"
-    "表 2 如实标为 NA，为投稿前必须补齐的项目。"
+    "代码版本为 v1.2.0 标签。分析环境为 Python 3.8.8（NumPy 1.24.4、pandas 2.0.3、SciPy 1.10.1、statsmodels 0.14.1、"
+    "matplotlib 3.7.5）；自由比例线性 LCGA 由自编 EM 算法实现，模型选择与 LMR-LRT/BLRT 在 Mplus 8.3（TYPE=MIXTURE，"
+    "ESTIMATOR=MLR，TECH11/TECH14）中完成，并与 Python 实现交叉核对（|ΔLL|≤0.0004，最大后验指派一致）。该版本可复现"
+    "队列与环境评分构建、横断面 Logistic、K=1—5 LCGA 拟合与模型选择、K=4 主模型后验概率、多项 Logistic、一步法联合模型"
+    "与近似分类误差校正、交互检验、全部敏感性分析及全部图表与 Source Data。论文接收后归档至 Zenodo 取得 DOI。"
 )
 
 CORR = "Correspondence and requests for materials should be addressed to C.L."
@@ -355,50 +371,63 @@ TEXT["R5"] = (
     "非短睡者 0.902（0.881–0.924，P<0.001，n=9,810），两者几乎相同。点估计方向与量级保留，但交互未达统计学显著。")
 
 TEXT["R6"] = (
-    "1—5 类模型的拟合指标见表 2。BIC 在 4 类与 5 类之间形成平台，5 类略低 0.5（26,350.1 对 26,350.6）；AIC 与 aBIC 均随类别数增加"
-    "持续下降并在 5 类最低（26,244.6 与 26,289.7），未见明确拐点；Entropy 与平均后验概率在 2 类最高（0.536 与 0.847），"
-    "此后单调下降至 5 类的 0.379 与 0.564。3 类解的分类分离度有限：Entropy 0.458、平均后验概率 0.727，类别占 34.4%、34.9% 与"
-    " 30.6%（模型估计份额；按最大后验概率指派分别为 701、736、473 人，即 36.7%、38.5%、24.8%），最小类别占 30.6%（高于 5% 的经验下限）；"
-    "4 类与 5 类的最小类别占比进一步降至 23.4% 与 19.1%。"
-    "综合信息准则的局部表现、类别规模与可解释性，取 3 类解，但须说明该解并非由全部指标一致支持。LMR-LRT 与 BLRT 的可靠估计"
-    "需在具备相应功能的软件（如 Mplus）中完成，本次未能获得，表 2 中如实标为 NA，属投稿前必须补齐的阻断项。")
+    "1—5 类自由比例模型的拟合指标见表 2。AIC 与 aBIC 随类别数增加持续下降并在 5 类最低（26,174.5 与 26,219.7），"
+    "BIC 在 4 类后趋平（3 类 26,329.5、4 类 26,285.8、5 类 26,280.1，5 类仅低 5.7）；Entropy 在 2 类最高（0.587），"
+    "5 类为 0.625、4 类为 0.556；AvePP 由 2 类的 0.874 降至 4 类的 0.727、5 类的 0.738。正式似然比检验在 Mplus 8.3 中完成："
+    "2 类对 1 类、3 类对 2 类的 VLMR、校正 LMR 与 BLRT 均 P<0.001；4 类对 3 类的 VLMR P=0.007、校正 LMR P=0.008、"
+    "BLRT P<0.001（1,000 次自助抽样中 979 次有效、21 次未收敛），支持 4 类优于 3 类。5 类对 4 类的 BLRT 呈名义显著"
+    "（P=0.008；2,000 次中 1,973 次有效、27 次未收敛），但 VLMR 与校正 LMR 均不显著（P=0.723 与 0.726），"
+    "且自助抽样中出现局部极大警告的比例高达 56.4%（1,113/1,973），最小类仅占 3.7%（n=69），模型不稳定；"
+    "4 类解最小类为 8.9%（n=146），各类均有实质规模。综合信息准则、4 类对 3 类的似然比检验、类别规模与稳定性，"
+    "主模型冻结为 4 类；需说明并非所有指标一致支持 4 类（BIC 在 5 类最低、Entropy 在 5 类与 2 类高于 4 类），"
+    "4 类的确定是稳定性与可识别性综合判断的结果。"
+)
 
 TEXT["R7"] = (
-    "最终 3 类模型的参数见表 2 与图 3：低位下降类截距 4.25（SE 0.14），斜率 −0.343/2 年（SE 0.044，P<0.001），"
-    "2011/2013/2015 年预测均值 4.25、3.57、2.88；平稳维持类截距 6.14（0.12），斜率 0.159（0.069，P=0.022），"
-    "预测均值 6.14、6.46、6.78；快速上升类截距 6.14（0.12），斜率 1.830（0.090，P<0.001），预测均值 6.14、9.80、13.46。"
-    "实测均值依次为 3.92/3.39/2.55、6.37/7.24/6.67、5.65/11.61/13.82，与预测一致：三类分别对应持续低分缓降、长期位于阈值以下的中位维持、"
-    "以及随访期跨越临床阈值的高位上升，故命名为低位下降、平稳维持与快速上升。上升类 2013 年预测均值 9.80 已逼近 10 分阈值，"
-    "实测该年 65.9%（257/390）达到 10 分，2015 年在可观测者中升至 83.4%（327/392）；平稳维持类 2015 年为 14.5%（74/511），"
-    "低位下降类为 0%（0/502）。")
+    "最终 4 类模型的参数见表 2 与图 3：中低起点下降类（class 1，模型份额 43.7%，指派 999 人）截距 5.41（SE 0.15），"
+    "斜率 −0.309/2 年（SE 0.059，P<0.001），2011/2013/2015 年预测均值 5.41、4.80、4.18；极低起点平稳下降类"
+    "（class 2，8.9%，146 人）截距 2.40（0.21），斜率 −0.176（0.081，P=0.029），预测均值 2.40、2.04、1.69；"
+    "较高起点上升类（class 3，35.3%，596 人）截距 6.10（0.12），斜率 0.895（0.128，P<0.001），预测均值 6.10、7.89、9.68；"
+    "较高起点快速上升类（class 4，12.1%，169 人）截距 6.26（0.20），斜率 2.709（0.397，P<0.001），预测均值 6.26、11.67、17.09。"
+    "对应的实测均值依次为 5.30/4.98/3.97、2.16/1.87/1.25、5.84/9.32/9.91 与 6.02/13.65/18.10，与预测一致；"
+    "类别命名依据上述最终预测均值、实测均值与阈值跨越比例确定，未沿用前期 3 类解的类别名称。2013 年较高起点上升类与"
+    "较高起点快速上升类分别有 46.6%（224/481）与 72.1%（106/147）达到 10 分阈值，2015 年分别升至 56.0%（270/482）与"
+    " 92.3%（131/142）；中低起点下降类与极低起点平稳下降类 2015 年均为 0%（0/655 与 0/126）。分类质量方面，4 类解 "
+    "Entropy 为 0.556，总体平均后验概率 0.727，各类平均后验概率分别为 0.71、0.70、0.74 与 0.82，"
+    "后验概率≥0.8 的比例分别为 36.4%、26.7%、46.6% 与 57.4%。"
+)
 
 TEXT["R8"] = (
-    "分类误差校正后结论不变。在同一分析样本（n=1,852）中，按最大后验概率指派的三类占比为 36.8%、38.3%、24.9%；"
-    "以后验概率多次抽样填补（30 次随机抽样，随机种子 20261223，Rubin 规则合并）校正后为 34.5%、34.7%、30.8%，"
-    "与模型估计的类别份额（34.4%/34.9%/30.6%）更接近。该处理为近似分类误差校正：仅利用后验概率作多重填补，"
-    "不是 BCH 或三步法的正式实现，也未把分类不确定性完整传播至方差。校正后环境好对差归入快速上升类的 OR 由 0.803"
-    "（0.581–1.111）变为 0.883（0.609–1.279，P=0.510）；一步法联合模型（协变量进入类别概率模型）为 0.774（0.481–1.245，P=0.291），"
-    "两者方向一致、均不显著（表 3、图 4b）。")
+    "分类误差校正后结论不变。在同一分析样本（n=1,852）中，按最大后验概率指派的四类占比为 52.1%、7.8%、31.2%、9.0%；"
+    "以后验概率多次抽样填补（100 次随机抽样，随机种子 20261223，Rubin 规则合并）校正后为 43.6%、9.0%、35.2%、12.2%，"
+    "与模型估计的类别份额（43.7%/8.9%/35.3%/12.1%）接近。该处理为近似分类误差校正：仅利用后验概率作多重填补，"
+    "不是 BCH 或 ML3 的正式实现，也未把分类不确定性完整传播至方差。校正后环境好对差归入较高起点快速上升类的 OR 为 "
+    "0.894（0.560–1.427，P=0.639）；一步法联合模型（协变量及自由类别截距进入类别概率模型，n=1,841）为 0.915（0.437–1.917，P=0.813）（表 3、图 4b）。"
+)
 
 TEXT["R9"] = (
-    "以低位下降类为参照、环境差组为暴露参照的多项 Logistic 结果见表 3 与图 4。未调整模型（模型 1，n=1,855）中，"
-    "环境好组归入快速上升类的 OR 为 0.589（95% CI 0.443–0.783，P<0.001），中档 0.735（0.523–1.032，P=0.075）；"
-    "模型 2（n=1,853）为 0.800（0.581–1.102，P=0.172）与 0.825（0.582–1.169，P=0.280）；"
-    "模型 3（n=1,852）为 0.803（0.581–1.111，P=0.185）与 0.830（0.582–1.182，P=0.302）。"
-    "以平稳维持类为对照的效应更弱：模型 3 中环境好组 OR 0.853（0.637–1.143，P=0.287），中档 0.925（0.674–1.270，P=0.630）。"
-    "可见粗关联主要反映环境差组较高的年龄与较低的教育构成，校正后明显减弱。")
+    "以中低起点下降类为参照、环境差组为暴露参照的多项 Logistic 主对比结果见表 3 与图 4。未调整模型（模型 1，n=1,855）中，"
+    "环境好组归入较高起点快速上升类的 OR 为 0.578（95% CI 0.394–0.848，P=0.005），中档 0.755（0.482–1.182，P=0.219）；"
+    "模型 2（n=1,853）为 0.845（0.546–1.309，P=0.451）与 0.877（0.554–1.390，P=0.578）；"
+    "模型 3（n=1,852）为 0.868（0.558–1.351，P=0.531）与 0.878（0.551–1.398，P=0.583）；再纳入焦虑代理（n=1,841）为 "
+    "0.881（0.563–1.378，P=0.579）。其他类别对参照类的对比均不显著：模型 3 中环境好组归入较高起点上升类的 OR 为 "
+    "1.048（0.794–1.383，P=0.740）、中档 1.073（0.792–1.453，P=0.651）；归入极低起点平稳下降类分别为 1.189"
+    "（0.720–1.963，P=0.499）与 1.222（0.711–2.101，P=0.468）（完整对比见 Source Data）。可见粗关联主要反映环境差组"
+    "较高的年龄与较低的教育构成，校正后明显减弱且不显著。"
+)
 
 TEXT["R10"] = (
-    "将环境评分作为连续变量，每升高 10 分归入快速上升类的 OR 在模型 1 为 0.906（0.870–0.944，P<0.001），"
-    "模型 2 为 0.946（0.901–0.992，P=0.023），模型 3 为 0.943（0.898–0.990，P=0.019）；"
-    "以三档为有序变量的趋势检验在模型 3 为 OR 0.899（0.765–1.057，P=0.199）。连续口径下调整后效应虽小但达统计学显著"
-    "（每 10 分约低 6%），而分档对比不显著，提示剂量—反应信息主要来自全量程的线性成分，样本量不足以稳定区分相邻档位。")
+    "将环境评分作为连续变量，每升高 10 分归入较高起点快速上升类的 OR 在模型 1 为 0.900（0.853–0.951，P<0.001），"
+    "模型 2 为 0.952（0.891–1.017，P=0.143），模型 3 为 0.954（0.893–1.020，P=0.166）；以三档为有序变量的趋势检验相应为"
+    "模型 1 OR 0.759（0.626–0.920，P=0.005）、模型 2 0.919（0.737–1.146，P=0.452）、模型 3 0.931（0.745–1.164，P=0.531）。"
+    "粗模型中每 10 分与每档的趋势均达显著，校正人口学与健康行为后效应量向无效值收缩且不显著。"
+)
 
 TEXT["R11"] = (
-    "按后验概率多次抽样填补校正分类误差后，环境好对差的 OR 为 0.883（0.609–1.279，P=0.510），点估计向无效方向移动约 0.08、"
-    "置信区间加宽；一步法联合模型为 0.774（0.481–1.245，P=0.291）。两种校正均未改变“调整后不显著”的结论；由于主分析本身"
-    "即为阴性结果，此处校正的意义在于确认该阴性结论并非由分类误差造成，同时也说明分档点估计不稳定，只能作为方向性证据，"
-    "不足以支持精确的效应量解读。")
+    "按后验概率多次抽样填补校正分类误差后，环境好对差的 OR 为 0.894（0.560–1.427，P=0.639），点估计向无效值方向移动、"
+    "置信区间加宽；一步法联合模型为 0.915（0.437–1.917，P=0.813）。两种校正与主分析（0.868，0.558–1.351，P=0.531）方向一致、均不显著，"
+    "说明调整后“不显著”的结论并非由分类误差造成；同时也提示分档点估计不稳定，只能作为方向性证据，不足以支持精确的效应量解读。"
+)
 
 TEXT["R12"] = (
     "按基线环境三档描述 2011—2015 年 CES-D-10 均值：环境差组由 5.39 升至 7.58 再至 7.78（2013 年实测 370 人、2015 年 357 人），"
@@ -407,35 +436,36 @@ TEXT["R12"] = (
     "由于基线时点同时用于暴露评定与轨迹起点，不能据此类均值倒推时序先后或累积效应。")
 
 TEXT["R13"] = (
-    "探索性交互检验显示，“环境评分×性别”乘积项 OR 1.008（0.926–1.098，P=0.851），似然比 χ²=0.258（df=2），P=0.879，未检出交互。"
-    "按性别分层（每 10 分，模型 3，校正年龄、教育、婚姻、城乡与健康行为，n=1,852），男性 OR 0.923（0.859–0.992，P=0.028，n=931），"
-    "女性 0.964（0.902–1.032，P=0.291，n=921）；若取分档对比（环境差对好），男性 0.754（0.472–1.205）、女性 0.860（0.546–1.355）。"
-    "男性连续评分关联达显著而女性未达，但交互项本身不显著，该差异只能视为探索性提示（图 5a）。")
+    "探索性交互检验显示，“环境评分×性别”乘积项 OR 1.011（0.900–1.136，P=0.855），似然比检验 χ²=0.397（df=3），P=0.941，"
+    "未检出交互。按性别分层（每 10 分，模型 3 协变量，n=1,852），男性 OR 0.938（0.842–1.044，P=0.242，n=931），"
+    "女性 0.969（0.888–1.057，P=0.481，n=921）；两者均不显著，未见“一个亚组显著、另一个不显著”的格局（图 5a）。"
+)
 
 TEXT["R14"] = (
     "本队列均为短睡者，仅能考察短睡内部的时长梯度。以中心化的睡眠时长（均值 4.31 小时，s.d. 0.93）与环境评分构建乘积项，"
-    "乘积项 OR 0.960（95% CI 0.918–1.005，P=0.079），似然比 χ²=3.30（df=2），P=0.192。"
-    "点估计提示睡眠每多 1 小时，环境评分每 10 分的 OR 再乘 0.96（向保护方向偏移、更靠近无效值），但未达统计学显著，"
-    "不能据此断言睡眠时长具有缓冲作用（图 5a）。")
+    "乘积项 OR 0.976（95% CI 0.922–1.033，P=0.398），似然比检验 χ²=1.344（df=3），P=0.719。点估计提示睡眠每多 1 小时，"
+    "环境评分每 10 分的 OR 再乘 0.98，但未达统计学显著，不能据此断言睡眠时长具有缓冲作用（图 5a）。"
+)
 
 TEXT["R15"] = (
-    "敏感性分析见图 5b。九项预设敏感性分析中七项按原计划完成；第③项原计划为连续得分轨迹模型，未完成，改以 2015 年"
-    " CES-D-10 连续得分为结局的线性回归作为事后补充分析（不属九项预设）；第⑨项（剔除基线助眠药物使用者）无法执行："
-    "CHARLS 2011 未对全队列询问该题，仅 87 人被问及且无人报告服药。①切点改为 CES-D-10≥12 并重筛队列（n=2,379，"
-    "环境评分可得 2,314，纳入模型 2,308），重拟合 3 类 LCGA 后环境好对差归入快速上升类的 OR 为 0.802（0.597–1.078，P=0.143）。"
-    "②9 条目口径：≥10（n=2,378，模型 2,309）OR 0.698（0.518–0.940，P=0.018）；≥9（n=2,120，模型 2,057）OR 0.680"
-    "（0.497–0.930，P=0.016）；9 条目 ≥9 队列为 9 条目 ≥10 队列的完全子集（2,120/2,120），两者不能视为相互独立的重复证据。"
-    "④纳入 PM2.5 后 OR 0.802（0.580–1.110，P=0.183，n=1,852）；纳入室内温度后 0.821（0.593–1.135，P=0.232，n=1,849）。"
-    "⑤再校正基线 CES-D-10 连续分后 0.783（0.558–1.098，P=0.156，n=1,852）。⑥分层：农村 0.900（0.616–1.315，P=0.586，n=1,057）、"
-    "城镇 0.528（0.265–1.051，P=0.069，n=795）、男性 0.754（0.472–1.205，P=0.238，n=931）、女性 0.860（0.546–1.355，P=0.515，n=921）。"
-    "⑦协变量多重插补（20 次，Rubin 规则合并）0.803（0.581–1.110，P=0.184，n=1,855）。⑧逆概率加权（两波齐备应答率 62.9%，"
-    "权重均值 1.66）0.802（0.578–1.113，P=0.187，n=1,852）。第③项事后连续结局分析：2015 年 CES-D-10 连续得分每 10 分 β 在模型 1 为"
+    "敏感性分析见图 5b。全部预设敏感性分析均以 K=4 自由比例模型重做。①切点改为 CES-D-10≥12 并重筛队列（n=2,379，"
+    "环境评分可得 2,314，纳入模型 2,308），以 30 组起点重拟合 4 类轨迹（30 组均达同一最佳对数似然，最小类份额 8.9%）后，"
+    "环境好对差归入较高起点快速上升类的 OR 为 0.686（0.417–1.130，P=0.139）。②9 条目口径：≥10（n=2,378，模型 2,309，"
+    "30/30 起点收敛，最小类 11.0%）OR 0.705（0.469–1.060，P=0.093）；≥9（n=2,120，模型 2,057，28/30 起点达最佳，"
+    "最小类 9.3%）OR 0.696（0.458–1.057，P=0.089）；9 条目 ≥9 队列为 9 条目 ≥10 队列的完全子集（2,120/2,120），"
+    "两者不能视为相互独立的重复证据。④纳入 PM2.5 后 OR 0.868（0.558–1.351，P=0.531，n=1,852）；纳入室内温度后 "
+    "0.886（0.569–1.380，P=0.593，n=1,849）。⑤再校正基线 CES-D-10 连续分后 0.869（0.557–1.357，P=0.537，n=1,852）。"
+    "⑥分层：农村 1.112（0.681–1.813，P=0.672，n=1,057）、城镇 0.460（0.182–1.164，P=0.101，n=795）、"
+    "男性 0.894（0.458–1.744，P=0.742，n=931）、女性 0.881（0.484–1.603，P=0.678，n=921）。⑦协变量多重插补（20 次，"
+    "Rubin 规则合并）0.867（0.557–1.350，P=0.528，n=1,855）。⑧逆概率加权（两波齐备应答率 62.9%，权重均值 1.66）"
+    "0.881（0.567–1.368，P=0.572，n=1,852）。第③项事后连续结局分析：2015 年 CES-D-10 连续得分每 10 分 β 在模型 1 为"
     " −0.192（SE 0.055，−0.299 至 −0.085，P<0.001，n=1,368），模型 3 为 −0.086（SE 0.061，−0.205 至 0.033，P=0.156，n=1,366）；"
-    "该分析仅为 2015 年单时点回归，不刻画轨迹，不与 OR 型结果合并。另以主成分重新定权重（三指标载荷 0.62/0.56/0.55，第一主成分"
-    "解释 49.4% 方差）的连续评分每 10 分 OR 0.932（0.883–0.982，P=0.010，n=1,852），属计分敏感性对照，单独列报。综合看："
-    "七项按原计划完成的 OR 型敏感性分析点估计均在 1 以下（调整后 OR 0.53–0.90，主分析 0.80），方向与主分析一致，但统计显著性不一致"
-    "——仅第②项 9 条目两个切点达显著（P=0.018 与 0.016），额外校正、分层与加权分析均不显著（P=0.069–0.586）；第③项改做事后连续"
-    "结局分析，第⑨项无法执行。稳健性因此仅限方向层面，效应量对切点、子群与计分方式均不稳定。")
+    "该分析仅为 2015 年单时点回归，不刻画轨迹，不与 OR 型结果合并。另以主成分重新定权重（三指标载荷 0.62/0.56/0.55，"
+    "第一主成分解释 49.4% 方差）的连续评分每 10 分 OR 0.945（0.880–1.016，P=0.124，n=1,852），属计分敏感性对照，单独列报。"
+    "综合看：十二项 OR 型敏感性分析中十一个点估计小于 1（仅农村分层 1.11），调整后 OR 范围 0.46–1.11，方向与主分析大体一致，"
+    "但均未达统计学显著（P=0.089–0.742）；第③项改做事后连续结局分析，第⑨项无法执行。稳健性因此仅限方向层面，"
+    "效应量对切点、子群与计分方式均不稳定，且不能排除分层分析样本量有限带来的抽样波动。"
+)
 
 # ==========================================================================
 # Figure legends
@@ -466,38 +496,43 @@ LEGENDS = {
         "good (reference) stratum. Sample sizes are given in the row labels and crude prevalence of each outcome by environmental "
         "stratum below each panel. The inset in b reports the exploratory product term between the environmental score and short "
         "sleep (OR 1.001, 95% CI 0.972\u20131.030; likelihood-ratio \u03c7\u00b2(1) = 0.003, P = 0.958)."),
-    3: ("Fig. 3 | Latent-class growth trajectories of depressive symptoms over three waves (n = 1,910). "
-        "a, Model-implied CES-D-10 trajectories (means with 95% confidence bands) for the three-class solution; percentages are "
-        "model-estimated class shares: low-decreasing (blue, 34.4%), stable-moderate (grey-blue, 34.9%) and rising-high "
-        "(orange, 30.6%). The dashed horizontal line marks the clinical screening threshold of 10 points. b, Individual observed "
-        "trajectories (random subsample of 260 participants per class, thin lines) with the model-implied trajectories overlaid "
-        "(bold lines); 450 and 505 participants missed the 2013 and 2015 assessments, respectively, and were retained through FIML. "
-        "c, Distribution (box plots) of the posterior probability of the assigned class; boxes show the median and interquartile "
-        "range, whiskers extend to 1.5 times the interquartile range, and diamonds mark the average posterior probability "
-        "(0.74, 0.63 and 0.85; overall 0.73). Classes were labelled from their estimated intercepts and slopes: low-decreasing "
-        "(intercept 4.25, slope \u22120.343 per 2 years), stable-moderate (6.14, 0.159) and rising-high (6.14, 1.830)."),
-    4: ("Fig. 4 | Association of residential environmental quality with trajectory-class membership. "
-        "a, Composition of trajectory classes (%) within each baseline environmental stratum (poor n = 487, middle n = 439, good "
-        "n = 929), based on modal posterior assignment; segments give the class share and the number of participants. b, Odds "
-        "ratios (95% CI) for membership in the rising-high class versus the low-decreasing class from multinomial logistic "
-        "regression, with the poor stratum as the reference exposure. Model 1 is unadjusted; Model 2 adds demographic covariates "
-        "and Model 3 health behaviours (Table 3). Rows labelled middle versus poor, trend per grade and per 10 points summarise the "
-        "dose\u2013response information. Two alternative estimators address classification error of the latent classes: a one-step "
-        "joint latent-class growth model with covariates in the class-probability model, and an approximate classification-error "
-        "correction based on posterior-probability multiple imputation (30 random draws, seed 20261223, Rubin's rules). Standard "
-        "errors are cluster-robust by household; the dashed line marks OR = 1."),
-    5: ("Fig. 5 | Exploratory interactions and sensitivity analyses. "
+    3: ("Fig. 3 | Latent-class growth trajectories of depressive symptoms over three waves (n = 1,910; K = 4 free-proportion model). "
+        "a, Model-implied CES-D-10 trajectories (means with 95% confidence bands) for the four-class solution; percentages are "
+        "model-estimated class shares: moderate-decreasing (blue, 43.7%), very-low stable-decreasing (grey-blue, 8.9%), high-rising "
+        "(orange, 35.3%) and high-steep rising (vermillion, 12.1%). The dashed horizontal line marks the clinical screening threshold "
+        "of 10 points. b, Individual observed trajectories (random subsample of up to 240 participants per class, thin lines) with the "
+        "model-implied trajectories overlaid (bold lines); 450 and 505 participants missed the 2013 and 2015 assessments, respectively, "
+        "and were retained through FIML. c, Distribution (box plots) of the posterior probability of the assigned class; boxes show the "
+        "median and interquartile range, whiskers extend to 1.5 times the interquartile range, and diamonds mark the average posterior "
+        "probability (0.71, 0.70, 0.74 and 0.82; overall 0.73). Classes were labelled from their final estimated intercepts, slopes and "
+        "predicted means: moderate-decreasing (intercept 5.41, slope \u22120.309 per 2 years), very-low stable-decreasing (2.40, "
+        "\u22120.176), high-rising (6.10, 0.895) and high-steep rising (6.26, 2.709)."),
+
+    4: ("Fig. 4 | Association of residential environmental quality with trajectory-class membership (K = 4). "
+        "a, Composition of the four trajectory classes (%) within each baseline environmental stratum (poor n = 487, middle n = 439, good "
+        "n = 929), based on modal posterior assignment. b, Odds ratios (95% CI) for membership in the high-steep rising class (class 4) "
+        "versus the moderate-decreasing reference class (class 1) from multinomial logistic regression, with the poor stratum as the "
+        "reference exposure. Model 1 is unadjusted; Model 2 adds demographic covariates and Model 3 health behaviours (Table 3). Rows "
+        "labelled middle versus poor, trend per grade and per 10 points summarise the dose\u2013response information. Two alternative "
+        "estimators address classification error of the latent classes: a one-step joint latent-class growth model with covariates and a "
+        "free class intercept in the class-probability model, and an approximate classification-error correction based on "
+        "posterior-probability multiple imputation (100 random draws, seed 20261223, Rubin's rules). Contrasts for the other two classes "
+        "versus class 1 are given in the Source Data and supplement. Standard errors are cluster-robust by household; the dashed line "
+        "marks OR = 1."),
+
+    5: ("Fig. 5 | Exploratory interactions and sensitivity analyses (K = 4). "
         "a, Product terms (OR, 95% CI) for the interaction of the environmental score with sex and with sleep duration (centred at "
-        "the cohort mean of 4.3 h) in the rising-high versus low-decreasing contrast, with likelihood-ratio test P values, and "
-        "sex-stratified estimates per 10 points of the environmental score. b, Odds ratios (95% CI) for the rising-high class in "
-        "the main analysis and in the seven pre-specified sensitivity analyses that were completed as planned, each labelled with "
-        "its analytic sample size: (1) CES-D-10 \u226512 cut-off with a re-screened cohort and refitted trajectories; (2) 9-item "
-        "CES-D \u226510 and \u22659; (4) additional adjustment for PM2.5 and for indoor temperature; (5) additional adjustment for "
-        "baseline CES-D-10; (6) strata by urban/rural residence and sex; (7) multiple imputation of covariates (20 imputations, "
-        "Rubin's rules); (8) inverse-probability weighting for loss to follow-up. The originally pre-specified continuous "
-        "trajectory analysis (3) was not completed and was replaced by a post hoc linear regression of CES-D-10 at 2015 (\u03b2 "
-        "per 10 points), reported below the panel and not one of the nine pre-specified analyses; item (9), exclusion of sleep-aid "
+        "the cohort mean of 4.3 h) in the high-steep rising versus moderate-decreasing contrast, with likelihood-ratio test P values "
+        "(df = 3), and sex-stratified estimates per 10 points of the environmental score. b, Odds ratios (95% CI) for the high-steep "
+        "rising class in the main analysis and in twelve completed sensitivity analyses, each labelled with its analytic sample size: "
+        "S1 CES-D-10 \u226512 cut-off with a re-screened cohort and trajectories refitted with the free-proportion K = 4 model; S2 and "
+        "S3 9-item CES-D \u226510 and \u22659 (refitted K = 4); S4a and S4b additional adjustment for PM2.5 and for indoor temperature; "
+        "S5 additional adjustment for baseline CES-D-10; S6 strata by urban/rural residence and sex; S7 multiple imputation of covariates "
+        "(20 imputations, Rubin's rules); S8 inverse-probability weighting for loss to follow-up. The originally pre-specified continuous "
+        "trajectory analysis (item 3) was not completed and was replaced by a post hoc linear regression of CES-D-10 at 2015 (\u03b2 "
+        "per 10 points), reported below the panel and not one of the nine pre-specified analyses; item S9, exclusion of sleep-aid "
         "users, was not estimable because CHARLS 2011 did not ask this question of the full cohort. The dashed line marks OR = 1."),
+
 }
 
 ALT = {
@@ -510,15 +545,18 @@ ALT = {
        "symptoms (b): forest plots of odds ratios with 95% confidence intervals per 10-point increase in the environmental "
        "score (Models 1-3), for categorical exposure with the good stratum as reference (poor versus good; middle versus "
        "good; Model 3; Model 3b adds short sleep in b), and for the ordinal trend from poor to middle to good.",
-    3: "Figure 3. Latent-class growth trajectories of CES-D-10 scores over 2011, 2013 and 2015 (n = 1,910): modelled "
-       "trajectories of the three classes with model-estimated shares (a), individual observed trajectories (b), and "
+    3: "Figure 3. Latent-class growth trajectories of CES-D-10 scores over 2011, 2013 and 2015 (n = 1,910; K = 4 free-proportion "
+       "model): modelled trajectories of the four classes with model-estimated shares (a), individual observed trajectories (b), and "
        "posterior probabilities of the assigned class (c).",
-    4: "Figure 4. Residential environmental quality and trajectory-class membership: class composition within each "
-       "environmental stratum (a) and odds ratios from multinomial logistic regression for the rising-high versus "
-       "low-decreasing class by environmental exposure (b).",
+
+    4: "Figure 4. Residential environmental quality and trajectory-class membership: composition of the four trajectory classes "
+       "within each environmental stratum (a) and odds ratios from multinomial logistic regression for the high-steep rising "
+       "versus moderate-decreasing class by environmental exposure (b).",
+
     5: "Figure 5. Exploratory interactions of the environmental score with sex and sleep duration (a) and sensitivity "
-       "analyses for the rising-high class, including the seven pre-specified analyses completed as planned, the post hoc "
-       "continuous-outcome analysis replacing item 3, and item 9 (not estimable) (b).",
+       "analyses for the high-steep rising class, including the twelve completed sensitivity analyses (three cut-point cohorts "
+       "refitted with the K = 4 model), the post hoc continuous-outcome analysis replacing item 3, and item 9 (not estimable) (b).",
+
 }
 
 # ==========================================================================

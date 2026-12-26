@@ -34,3 +34,9 @@ venv/
 .idea/
 .DS_Store
 Thumbs.db
+
+# Model-selection evidence pack: individual-level inputs/posteriors are not redistributed
+lcga_model_selection/input_y1910.csv
+lcga_model_selection/lcga_data.dat
+lcga_model_selection/posterior_k*.csv
+lcga_model_selection/mplus_runs/lcga_data.dat

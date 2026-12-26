@@ -1,0 +1,78 @@
+== INPUT ==
+source file: E:\毕业以后的心理学院\韩祚君的研究指导方案\5-Nature Communication\analysis\upstream\cohort_with_env.csv
+source SHA-256: 639216ca472f1089db97a1ddbfed42e0770d3d7bbdd9b5389d0d879c1f309191
+input file: E:\毕业以后的心理学院\韩祚君的研究指导方案\5-Nature Communication\analysis\lcga_model_selection\input_y1910.csv SHA-256: 1e59754c12778f219a50ad9faab7ad9307c5346e9b0e0a6056242bdc7fd07058
+n = 1910
+observed per wave (2011/2013/2015): [1910, 1460, 1405]
+missing pattern frequencies (1=missing, order 2011/2013/2015): {'000': 1193, '001': 267, '010': 212, '011': 238}
+value range: min 0.00 max 30.00; 2011 mean 5.29; 2013 mean 7.00; 2015 mean 7.19
+software: python 3.8.8 numpy 1.24.4 pandas 2.0.3; 8 workers; Mplus not available
+settings: starts={1: 1, 2: 400, 3: 800, 4: 800, 5: 2400} repl_starts={1: 1, 2: 200, 3: 400, 4: 400, 5: 800} seed={1: 20261226, 2: 20261227, 3: 20261228, 4: 20261229, 5: 20261230} repl_seed={1: 20261326, 2: 20261327, 3: 20261328, 4: 20261329, 5: 20261330} max_iter=2000 tol=1e-10 min_s2=0.5
+
+== K=1 ==
+LL -13789.0683  AIC 27584.14  BIC 27600.80  aBIC 27591.27  entropy 1.0000  AvePP 1.0000
+pi [1.0]  assigned n [1910]  per-class AvePP [1.0]  occ>=0.8 [1.0]
+beta [[5.493, 0.493]]  s2 [18.871]
+starts reaching best: 1/1 ; replication 1/1 (repl LL -13789.0683); max|grad| 3.10e-07
+distinct LL modes (LL, count): [[-13789.068, 1]]
+elapsed 0.0s
+
+== K=2 ==
+LL -13214.1082  AIC 26442.22  BIC 26481.10  aBIC 26458.86  entropy 0.5873  AvePP 0.8744
+pi [0.6346, 0.3654]  assigned n [1336, 574]  per-class AvePP [0.864, 0.899]  occ>=0.8 [0.692, 0.78]
+beta [[5.043, -0.18], [6.273, 1.629]]  s2 [7.955, 19.303]
+starts reaching best: 400/400 ; replication 200/200 (repl LL -13214.1082); max|grad| 1.74e-04
+Hessian of -logL at solution: min eig 32.97, max eig 1984, positive 7/7
+distinct LL modes (LL, count): [[-13214.108, 400]]
+elapsed 7.6s
+
+== K=3 ==
+LL -13123.2068  AIC 26268.41  BIC 26329.52  aBIC 26294.57  entropy 0.5258  AvePP 0.7687
+pi [0.4209, 0.4172, 0.1619]  assigned n [894, 785, 231]  per-class AvePP [0.77, 0.742, 0.854]  occ>=0.8 [0.523, 0.432, 0.684]
+beta [[4.548, -0.339], [6.149, 0.563], [6.232, 2.465]]  s2 [6.29, 10.381, 22.679]
+starts reaching best: 800/800 ; replication 400/400 (repl LL -13123.2068); max|grad| 1.96e-04
+Hessian of -logL at solution: min eig 11.2, max eig 1563, positive 11/11
+distinct LL modes (LL, count): [[-13123.207, 800]]
+elapsed 77.8s
+
+== K=4 ==
+LL -13086.2209  AIC 26202.44  BIC 26285.76  aBIC 26238.11  entropy 0.5557  AvePP 0.7271
+pi [0.437, 0.0891, 0.3532, 0.1207]  assigned n [999, 146, 596, 169]  per-class AvePP [0.709, 0.703, 0.736, 0.822]  occ>=0.8 [0.364, 0.267, 0.466, 0.574]
+beta [[5.414, -0.309], [2.397, -0.176], [6.097, 0.895], [6.256, 2.709]]  s2 [6.793, 2.515, 11.856, 23.782]
+starts reaching best: 673/800 ; replication 338/400 (repl LL -13086.2209); max|grad| 9.80e-05
+Hessian of -logL at solution: min eig 7.43, max eig 1274, positive 15/15
+distinct LL modes (LL, count): [[-13086.221, 673], [-13099.728, 114], [-13112.262, 13]]
+elapsed 124.3s
+
+== K=5 ==
+LL -13068.2646  AIC 26174.53  BIC 26280.07  aBIC 26219.71  entropy 0.6250  AvePP 0.7377
+pi [0.0374, 0.4296, 0.0747, 0.3741, 0.0841]  assigned n [69, 986, 118, 628, 109]  per-class AvePP [0.564, 0.715, 0.684, 0.786, 0.833]  occ>=0.8 [0.0, 0.401, 0.246, 0.567, 0.642]
+beta [[8.025, -0.351], [5.196, -0.3], [2.311, -0.189], [6.038, 1.026], [6.231, 3.175]]  s2 [1.015, 6.645, 2.306, 13.747, 20.366]
+starts reaching best: 412/2400 ; replication 109/800 (repl LL -13068.2646); max|grad| 1.02e-04
+Hessian of -logL at solution: min eig 1.694, max eig 1297, positive 19/19
+distinct LL modes (LL, count): [[-13068.265, 412], [-13072.351, 1440], [-13073.64, 20], [-13076.767, 2], [-13078.87, 278]]
+elapsed 668.4s
+[2026-12-26 09:31:20] evidence_pack.py (round 2026-12-26) finished
+data check: n=1910, observed/wave=[1910, 1460, 1405], patterns={'000': 1193, '001': 267, '010': 212, '011': 238}
+input sha256 match=True, source sha256 match=True, upstream_id_match=1910, max cesd diff=0.0
+posterior recompute: max|dLL|=1.82e-12, max|dpi|=0.00e+00, assigned_match_all=True, K3 post max|d|=1.11e-16
+Mplus: NOT RUN (not installed); mplus_fit_summary.csv / mplus_lmr_blrt_summary.csv contain PENDING rows only
+outputs: candidate_evidence.csv, stability_summary.csv, class_morphology_K1_K5.csv, candidate_preview_env.csv, lmr_blrt_status_summary.csv, fit_summary_K1_K5_full.csv, posterior_validation.csv, recommendation.json; run_manifest.json updated
+[2026-12-26 09:32:12] evidence_pack.py (round 2026-12-26) finished
+data check: n=1910, observed/wave=[1910, 1460, 1405], patterns={'000': 1193, '001': 267, '010': 212, '011': 238}
+input sha256 match=True, source sha256 match=True, upstream_id_match=1910, max cesd diff=0.0
+posterior recompute: max|dLL|=1.82e-12, max|dpi|=0.00e+00, assigned_match_all=True, K3 post max|d|=1.11e-16
+Mplus: NOT RUN (not installed); mplus_fit_summary.csv / mplus_lmr_blrt_summary.csv contain PENDING rows only
+outputs: candidate_evidence.csv, stability_summary.csv, class_morphology_K1_K5.csv, candidate_preview_env.csv, lmr_blrt_status_summary.csv, fit_summary_K1_K5_full.csv, posterior_validation.csv, recommendation.json; run_manifest.json updated
+[2026-12-26 09:33:54] evidence_pack.py (round 2026-12-26) finished
+data check: n=1910, observed/wave=[1910, 1460, 1405], patterns={'000': 1193, '001': 267, '010': 212, '011': 238}
+input sha256 match=True, source sha256 match=True, upstream_id_match=1910, max cesd diff=0.0
+posterior recompute: max|dLL|=1.82e-12, max|dpi|=0.00e+00, assigned_match_all=True, K3 post max|d|=1.11e-16
+Mplus: NOT RUN (not installed); mplus_fit_summary.csv / mplus_lmr_blrt_summary.csv contain PENDING rows only
+outputs: candidate_evidence.csv, stability_summary.csv, class_morphology_K1_K5.csv, candidate_preview_env.csv, lmr_blrt_status_summary.csv, fit_summary_K1_K5_full.csv, posterior_validation.csv, recommendation.json; run_manifest.json updated
+[2026-12-26 09:35:25] make_evidence_xlsx.py wrote LCGA模型选择证据包_1226.xlsx (8 sheets); hashes appended to run_manifest.json
+[2026-12-26 11:10:19] Mplus 8.3 runs parsed (see mplus_runs/); parse_mplus.py -> mplus_fit_summary.csv, mplus_lmr_blrt_summary.csv, mplus_vs_python.csv, mplus_all_runs_summary.csv; finalize_mplus.py merged formal TECH11/TECH14 into candidate_evidence.csv, fit_summary_K1_K5_full.csv and run_manifest.json
+[2026-12-26 12:02:24] Mplus 8.3 runs parsed (see mplus_runs/); parse_mplus.py -> mplus_fit_summary.csv, mplus_lmr_blrt_summary.csv, mplus_vs_python.csv, mplus_all_runs_summary.csv; finalize_mplus.py merged formal TECH11/TECH14 into candidate_evidence.csv, fit_summary_K1_K5_full.csv and run_manifest.json
+[2026-12-26 12:02:38] Mplus 8.3 runs parsed (see mplus_runs/); parse_mplus.py -> mplus_fit_summary.csv, mplus_lmr_blrt_summary.csv, mplus_vs_python.csv, mplus_all_runs_summary.csv; finalize_mplus.py merged formal TECH11/TECH14 into candidate_evidence.csv, fit_summary_K1_K5_full.csv and run_manifest.json
+[2026-12-26 12:05:18] final conclusion report written and hashes recorded in run_manifest.json:final_conclusion_block
+[2026-12-26 12:06:08] source-data workbook updated with Mplus sheets; final hashes refreshed

@@ -1,0 +1,63 @@
+{
+  "status": "mplus_verified_recommendation_pending_PI_approval",
+  "generated": "2026-12-26 12:03:21",
+  "decision_owner": "PI / 审核方；Mplus 复核完成，推荐 K=4 作为主模型，待 PI 批准后启动全量下游重跑",
+  "preselected_k4_withdrawn": true,
+  "recommended_candidate_k": 4,
+  "confidence": "较高（Mplus 8.3 逐项复现 Python 自由 π 解；K=4 相对 K=3 的 adjusted LMR P=0.0083、BLRT P<0.0001；K=5 未被 adjusted LMR 支持且解不稳）",
+  "recommendation_text": "Mplus 8.3 已安装并完成 K=1–5 复核，逐项复现 Python 自由比例 LCGA（ΔLL≤0.0004，π 差≤1e−5，类别指派完全一致）。正式检验支持 K=4 优于 K=3（adjusted LMR-LRT P=0.0083；VLMR P=0.0073；BLRT P<0.0001，B=1,000，有效 979 次），K=3 不成立；K=5 相对 K=4 的 adjusted LMR-LRT 不显著（P=0.7264），BIC 仅改善 5.69，且 K=5 解极不稳定（最小类 3.7%，n=69；Python 命中率 17.2%；Mplus BLRT 56% 自助抽样被标记局部极大）。因此推荐 K=4 作为主模型；K=5 不宜采用。",
+  "supporting_evidence": [
+    "Mplus 8.3 与 Python 自由 π 实现逐项一致（K=1–5）：LL 差≤0.0004，AIC/BIC/aBIC 相同到 0.001，Entropy 相同到 0.001，π 最大差≤1e−5，类别指派 100% 相同，β0/β1/s² 最大差≤0.001，类内 AvePP 相同到 0.001。",
+    "K=3 被信息准则明确否定：BIC 26329.52 vs K=4 26285.76（ΔBIC=43.75），aBIC 26294.57 vs 26238.11（Δ56.46），AIC 26268.41 vs 26202.44（Δ65.97）。",
+    "K=4 相对 K=3 的正式检验显著：adjusted LMR-LRT 71.602（P=0.0083）、VLMR-LRT 73.972（P=0.0073）、BLRT 73.972（P<0.0001；B=1,000，有效 979/1,000，Mplus 无局部极大警告）。",
+    "K=4 解稳定、可复现、无边界：Python 主运行 673/800（84.1%）起点达最佳、独立种子 338/400（84.5%）复现，次优众数 LL 低 13.51（114/800），Hessian 15/15 正定；π=43.7%/8.9%/35.3%/12.1%，最小类 n=146（8.9%），s² 6.79/2.51/11.86/23.78 均远离边界；Mplus STARTS=1000 200 复现同一全局 LL (-13086.221) 并报告 best loglikelihood replicated。",
+    "K=5 未被 adjusted LMR-LRT 支持：5 vs 4 的 adjusted LMR 值 34.762（P=0.7264），VLMR P=0.7229；且 K=5 解不稳：π 最小类 3.7%（n=69）、s²=1.015、类内 AvePP=0.564、occ≥0.8=0%；Python 最佳解仅 412/2400（17.2%）起点命中、109/800（13.6%）复现，≥5 个众数（前 5 合计 2,152/2,400 起点），60% 起点落入仅低 4.09 LL 的次优众数；K=4→5 的 BIC 改进仅 5.69（约 0.7%）。",
+    "Mplus 对 K=5 的 BLRT 虽显著（B=2,000 时 P=0.0076，有效 1973/2000；首轮 B=1,000 时 P=0.0061，有效 986/1000），但 Mplus 明确警告 1,113/1,973 个自助抽样（首轮 725/986）未复现 5 类最佳 LL、P 值可能因局部极大不可信；该结果不足以推翻 K=5 在 adjusted LMR、稳定性和类别规模上的问题。"
+  ],
+  "counter_evidence": [
+    "BIC/aBIC/AIC 的名义最低点都在 K=5（分别比 K=4 低 5.69、18.40、27.91），Kass-Raftery 意义下 BIC 仅属“正面”而非“强”证据；审稿人可能据 BIC 主张 5 类。",
+    "Mplus TECH14 BLRT 在 5 vs 4 层显著（P=0.0076，B=2,000）——但 Mplus 同时给出局部极大警告（1,113/1,973 抽样），与 adjusted LMR（P=0.7264）结论冲突；两检验结果必须并列如实报告。",
+    "K=4 分类质量有限：Entropy=0.556、总体 AvePP=0.727；硬分类下游需用一步法/BCH/分类误差校正。",
+    "K=4 的 8.9% 小类（低起点平稳·窄方差，n=146）在临床/测量上的实质意义仍需论证。",
+    "K=4 vs K=3 的 adjusted LMR P=0.0083 小于 0.05 但未达 0.001 级；正式证据支持 K=4，但并非极强。"
+  ],
+  "why_not_k5": [
+    "adjusted LMR-LRT 5 vs 4 不显著（P=0.7264），VLMR 亦不显著（P=0.7229）。",
+    "K=5 解极不稳定：Python 最佳解命中率 17.2%、独立复现 13.6%；≥5 个众数；60% 起点收敛到仅低 4.09 LL 的次优众数。",
+    "K=5 最小类 π=3.7%（n=69）、s²=1.015（接近下界）、类内 AvePP=0.564、occ≥0.8=0%，不构成稳定可识别的第 5 类。",
+    "K=5 的 Mplus BLRT 结果自带局部极大警告（1,113/1,973 抽样），p 值可信度不足；且信息准则改进有限（ΔBIC=5.69）。",
+    "按简约与稳定性优先原则，不宜为 3.7% 的不稳定小类增加 4 个参数与一个难以解释的类别。"
+  ],
+  "why_not_k3": [
+    "K=3 的信息准则明确劣于 K=4：ΔBIC=43.75、ΔaBIC=56.46、ΔAIC=65.97，无任何准则支持 K=3 为最优。",
+    "正式检验拒绝 K=3：4 vs 3 的 adjusted LMR P=0.0083、VLMR P=0.0073、BLRT P<0.0001（有效 979/1,000）。",
+    "修正为自由比例后，旧 K=3 解已变化：π 由 34.4/34.9/30.6% 变为 42.1/41.7/16.2%，418 人（21.9%）换类，旧稿 3 类数字不可再用。"
+  ],
+  "unresolved_evidence": [
+    "K=5 vs K=4 的 adjusted LMR（P=0.7264）与 BLRT（P=0.0076）结论冲突；Mplus 对 K=5 的 BLRT 给出局部极大警告（1,113/1,973），进一步增加 LRTSTARTS 的成本极高且预期不改变 K=4 推荐。",
+    "所有正式下游分析（Table 3、Figure 3–5、一步法、九项敏感性、分类误差校正、正文与摘要）仍基于旧 K=3（或尚未重跑），尚未更新。",
+    "Mplus 输出精度有限（LL/AIC 等保留 3 位小数；P 打印为 0.0000 表示 <0.0001）；比较以四舍五入一致为准。"
+  ],
+  "what_would_change_recommendation": [
+    "若独立样本或外部验证稳定复现 K=5 的 3.7% 窄方差小类，并得到明确临床/测量学解释，可重新评估 K=5。",
+    "若 PI 在充分知情下优先采用 BIC 与 BLRT（尽管存在局部极大警告和 adjusted LMR 不显著），则需在稿件中完整报告两项检验冲突与 K=5 的不稳定性，并说明为何仍选 K=5。",
+    "若 K=4 全量下游重跑出现不收敛、类别不可解释或模型不稳定，应重新评估类别数或测量方案。"
+  ],
+  "risks": [
+    "K=4 的分类质量中等（Entropy 0.556、AvePP 0.727），硬分类下游会有分类误差；须用一步法/BCH/分类误差校正并如实报告。",
+    "K=5 的名义 BIC 最低与 BLRT 显著结果可能被审稿人引用；稿件必须并列报告 adjusted LMR 不显著、BLRT 局部极大警告、极小类不稳定。",
+    "旧稿（1225b 及更早）仍为 K=3 旧解，不能投稿；需按 K=4 全量重跑并同步所有表、图、注、正文与 Source Data。"
+  ],
+  "not_used": "未以基线环境关联显著性作为类别数选择依据；candidate_preview_env.csv 仅为描述性预览（无检验、无 p 值），未参与 K 的选择。",
+  "mplus_availability_check": {
+    "mplus_exe_found": true,
+    "mplus_version": "8.3 (64-bit, Muthén & Muthén)",
+    "mplus_path": "D:/Program Files/Mplus/Mplus.exe",
+    "checked_paths": [
+      "D:/Program Files/Mplus",
+      "HKLM Uninstall: Mplus Version 8.3 Base Program and Combination Add-On (64-bit)"
+    ],
+    "r_found": false,
+    "conclusion": "Mplus 8.3 available and all K=1–5 models with TECH11/TECH14 executed; Mplus results reproduce Python fitted values; see mplus_fit_summary.csv and mplus_lmr_blrt_summary.csv"
+  }
+}

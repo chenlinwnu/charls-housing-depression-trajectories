@@ -1,0 +1,18 @@
+TITLE: LCGA K=1 classes, free class proportions, 3 waves (t = 0, 2, 4), FIML
+! NOTE: template only -- not executed here (Mplus licence not available).
+! Check syntax against the manual of the installed Mplus version before use.
+DATA: FILE IS lcga_data.dat;
+VARIABLE: NAMES ARE y11 y13 y15;
+          USEVARIABLES ARE y11 y13 y15;
+          MISSING ARE ALL (-999);
+          CLASSES = c(1);
+ANALYSIS: TYPE = MIXTURE;
+          ESTIMATOR = MLR;
+          STARTS = 500 100;
+MODEL:
+  %OVERALL%
+  i s | y11@0 y13@2 y15@4;
+  i@0 s@0;
+  y11 y13 y15 (1);
+OUTPUT:
+  SAMPSTAT;

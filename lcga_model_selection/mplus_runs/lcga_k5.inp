@@ -1,0 +1,32 @@
+TITLE: LCGA K=5 classes, free class proportions, 3 waves (t = 0, 2, 4), FIML
+DATA: FILE IS lcga_data.dat;
+VARIABLE: NAMES ARE y11 y13 y15;
+          USEVARIABLES ARE y11 y13 y15;
+          MISSING ARE ALL (-999);
+          CLASSES = c(5);
+ANALYSIS: TYPE = MIXTURE;
+          ESTIMATOR = MLR;
+          STARTS = 1000 200;
+          LRTBOOTSTRAP = 1000;
+          LRTSTARTS = 0 0 40 8;
+MODEL:
+  %OVERALL%
+  i s | y11@0 y13@2 y15@4;
+  i@0 s@0;
+  %c#1%
+  [i s];
+  y11 y13 y15 (1);
+  %c#2%
+  [i s];
+  y11 y13 y15 (2);
+  %c#3%
+  [i s];
+  y11 y13 y15 (3);
+  %c#4%
+  [i s];
+  y11 y13 y15 (4);
+  %c#5%
+  [i s];
+  y11 y13 y15 (5);
+OUTPUT:
+  TECH11 TECH14;

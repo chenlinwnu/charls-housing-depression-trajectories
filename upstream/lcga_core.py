@@ -1,47 +1,40 @@
 # -*- coding: utf-8 -*-
+"""LCGA core -- FREE mixing proportions (single primary implementation, 2026-12-26).
+
+Model (three waves, linear growth on t = 0, 2, 4 years):
+    y_it | c_i = k ~ N(b0_k + b1_k * t, s2_k), independent across t given k
+    LCGA: within-class growth-factor variances fixed to 0; residual variance
+    constant across waves within a class, free across classes; FIML for missing waves.
+    Class membership:
+        unconditional: P(c = k) = pi_k, sum_k pi_k = 1 (free; estimated in the M step)
+        with covariates: P(c = k | X) = softmax_k(alpha_k + X gamma_k), reference class 1
+        (eta_1 = 0), i.e. free class intercepts alpha_k plus covariate effects.
+
+The previous fixed-pi implementation (pi_k = 1/K, M step not updating pi but counted
+as 3K + (K-1) parameters) is archived as ``lcga_core_fixedpi_legacy.py`` and is not
+used to generate any primary result.  The free-pi implementation reproduces Mplus 8.3
+(TYPE=MIXTURE, ESTIMATOR=MLR) to <=0.0004 in log-likelihood for K = 1-5.
+
+Parameter vector for variance estimation (unconditional):
+    theta = [beta (K*2), log s2 (K), logits of pi (K-1)]
+With covariates:
+    theta = [beta (K*2), log s2 (K), gamma ((K-1) * p)] including the intercept column.
 """
-04_lcga_trajectory.py
-研究一 · 失眠→抑郁转化轨迹（LCGA，三点线性，K=3 主模型）
-
-口径（2026-10-29 定稿）
-  · 时点：2011 / 2013 / 2015，t = 0 / 2 / 4（年）
-  · 形状：线性（每类 beta0 + beta1·t）
-  · 类数：固定 3 类为主模型；K=1..5 全部拟合，仅作定类依据说明
-  · 估计：LCGA —— 类内增长因子方差固定为 0，保留类内残差方差 sigma2_g
-  · 缺失：FIML，按个体实际观测时点计算似然（MAR），保留全部 1,910 人
-  · 环境：env_level 三档（差/中/好），以「差」为参照，直接进入 EM 一步估计
-          （Nagin 的 risk 选项），不做两步硬分类
-
-输出
-  traj_Kcompare.csv       1–5 类拟合指标
-  traj_class_profile.csv  3 类轨迹参数（无条件模型）
-  traj_feat.csv           3 类人群特征（含新发抑郁率、环境分布）
-  traj_or.csv             环境三档 → 轨迹类别的 OR（聚类稳健 95%CI）
-  traj_posterior.csv      个体后验概率与类别归属
-  旧版_三类轨迹草图.png      三类轨迹图
-"""
-
-import os
 import numpy as np
-import pandas as pd
-
-BASE = os.path.dirname(os.path.abspath(__file__))
-DATA = os.path.join(BASE, "cohort_with_env.csv")
 
 TIMES = np.array([0.0, 2.0, 4.0])
-YEARS = ["2011", "2013", "2015"]
-CLASS_LABEL = {1: "类1 低位下降", 2: "类2 平稳维持", 3: "类3 快速上升"}
 
 
-# ----------------------------------------------------------------------
-# 基础工具
-# ----------------------------------------------------------------------
-def logsumexp(a, axis=1, keepdims=True):
-    mx = np.max(a, axis=axis, keepdims=True)
-    out = np.log(np.sum(np.exp(a - mx), axis=axis, keepdims=True)) + mx
-    if not keepdims:
-        out = np.squeeze(out, axis=axis)
-    return out
+# ---------------------------------------------------------------------------
+# Likelihood pieces
+# ---------------------------------------------------------------------------
+def class_loglik(Yf, mask, beta, s2, t):
+    """n x K matrix of class-specific log likelihoods summed over observed waves."""
+    mu = beta[:, 0:1] + beta[:, 1:2] * t[None, :]                       # K x T
+    resid = Yf[None, :, :] - mu[:, None, :]
+    ll = -0.5 * (np.log(2 * np.pi * s2)[:, None, None] + resid ** 2 / s2[:, None, None])
+    ll = np.where(mask[None, :, :], ll, 0.0)
+    return ll.sum(2).T
 
 
 def softmax_rows(a):
@@ -50,31 +43,46 @@ def softmax_rows(a):
     return e / e.sum(1, keepdims=True)
 
 
-def class_loglik(Yf, mask, beta, s2, t):
-    n, T = Yf.shape
-    K = beta.shape[0]
-    mu = np.stack([beta[g, 0] + beta[g, 1] * t for g in range(K)])   # K x T
-    resid = Yf[None, :, :] - mu[:, None, :]
-    ll = -0.5 * (np.log(2 * np.pi * s2)[:, None, None] + resid ** 2 / s2[:, None, None])
-    ll = np.where(mask[None, :, :], ll, 0.0)
-    return ll.sum(2).T                                              # n x K
+def logsumexp_rows(a):
+    mx = a.max(1, keepdims=True)
+    return mx[:, 0] + np.log(np.exp(a - mx).sum(1))
 
 
-def posterior(Yf, mask, beta, s2, t, gamma=None, Xcov=None, return_ind=False):
-    K = beta.shape[0]
-    ll = class_loglik(Yf, mask, beta, s2, t)
+def _cov_eta(Xcov, gamma):
+    n = Xcov.shape[0]
+    K = gamma.shape[0] + 1
+    eta = np.zeros((n, K))
+    eta[:, 1:] = Xcov @ gamma.T
+    return eta
+
+
+def _e_step(Yf, mask, beta, s2, pi, t, gamma=None, Xcov=None):
+    llk = class_loglik(Yf, mask, beta, s2, t)
     if gamma is None:
-        joint = ll - np.log(K)                     # 均匀先验 1/K，保证与带协变量模型同一尺度
+        joint = llk + np.log(pi)[None, :]
     else:
-        eta = np.column_stack([np.zeros(ll.shape[0]), Xcov @ gamma.T])
-        joint = eta - logsumexp(eta, axis=1, keepdims=True) + ll
-    lse = logsumexp(joint, axis=1, keepdims=True)
-    post = np.exp(joint - lse)
+        # eta are logits relative to class 1: normalise to log-probabilities before use
+        eta = _cov_eta(Xcov, gamma)
+        joint = llk + eta - logsumexp_rows(eta)[:, None]
+    lse = logsumexp_rows(joint)
+    post = np.exp(joint - lse[:, None])
+    return post, lse, lse.sum()
+
+
+def posterior(Yf, mask, beta, s2, t, pi=None, gamma=None, Xcov=None, return_ind=False):
+    """Posterior class probabilities and (optionally) per-observation log likelihood."""
+    K = beta.shape[0]
+    if pi is None:
+        pi = np.full(K, 1.0 / K)
+    post, per, ll = _e_step(Yf, mask, beta, s2, pi, t, gamma, Xcov)
     if return_ind:
-        return post, lse.ravel(), post
-    return post, lse.sum()
+        return post, ll, per
+    return post, ll
 
 
+# ---------------------------------------------------------------------------
+# M steps
+# ---------------------------------------------------------------------------
 def m_step_beta(Yf, mask, post, t, min_s2=0.5):
     K = post.shape[1]
     Tn = Yf.shape[1]
@@ -92,331 +100,272 @@ def m_step_beta(Yf, mask, post, t, min_s2=0.5):
     return beta, s2
 
 
-def m_step_gamma(post, Xcov, ridge=1e-6, iters=10):
+def m_step_gamma(post, Xcov, gamma0, ridge=1e-8, iters=25):
+    """Multinomial-logistic M step for class membership with free class intercepts.
+
+    Maximises Q = sum_i sum_k post_ik log P_k(X_i); reference class 1 has eta = 0 and
+    the intercept is the first column of Xcov (so intercepts alpha_k are free).
+    """
     n, K = post.shape
     p = Xcov.shape[1]
-    G = np.zeros((K - 1, p))
+    G = gamma0.copy()
     Yd = post[:, 1:]
-    cur = -np.inf
+
+    def qval(G_):
+        P_ = softmax_rows(_cov_eta(Xcov, G_))
+        return float(np.sum(post * np.log(P_ + 1e-300)))
+
+    cur = qval(G)
     for _ in range(iters):
-        eta = np.column_stack([np.zeros(n), Xcov @ G.T])
-        P = softmax_rows(eta)
-        cur = np.sum(post * np.log(P + 1e-300))      # Q 含参照类，否则线搜索判据失效
+        P = softmax_rows(_cov_eta(Xcov, G))
         grad = np.zeros_like(G)
         H = np.zeros((p * (K - 1), p * (K - 1)))
         for k in range(K - 1):
             grad[k] = Xcov.T @ (Yd[:, k] - P[:, k + 1])
             wk = P[:, k + 1] * (1 - P[:, k + 1])
             H[k * p:(k + 1) * p, k * p:(k + 1) * p] = Xcov.T @ (Xcov * wk[:, None])
+            for l in range(k + 1, K - 1):
+                wkl = -P[:, k + 1] * P[:, l + 1]
+                H[k * p:(k + 1) * p, l * p:(l + 1) * p] = Xcov.T @ (Xcov * wkl[:, None])
+                H[l * p:(l + 1) * p, k * p:(k + 1) * p] = H[k * p:(k + 1) * p, l * p:(l + 1) * p].T
         H += ridge * np.eye(p * (K - 1))
         try:
             step = np.linalg.solve(H, grad.ravel()).reshape(K - 1, p)
         except np.linalg.LinAlgError:
-            break
+            step = np.linalg.lstsq(H, grad.ravel(), rcond=None)[0].reshape(K - 1, p)
         alpha = 1.0
         moved = False
-        for _ in range(8):
+        for _ in range(12):
             G2 = G + alpha * step
-            P2 = softmax_rows(np.column_stack([np.zeros(n), Xcov @ G2.T]))
-            new = np.sum(post * np.log(P2 + 1e-300))
-            if new >= cur - 1e-9:
-                G, moved = G2, True
+            new = qval(G2)
+            if new >= cur - 1e-10:
+                G, cur, moved = G2, new, True
                 break
             alpha *= 0.5
-        if not moved or np.max(np.abs(alpha * step)) < 1e-7:
+        if not moved or np.max(np.abs(alpha * step)) < 1e-8:
             break
     return G
 
 
-# ----------------------------------------------------------------------
-# 拟合
-# ----------------------------------------------------------------------
-def fit(Y, K, cov=None, n_starts=40, max_iter=400, tol=1e-8, seed=20261029, init=None):
+def _em(Yf, mask, t, beta0, s20, pi0, gamma0, Xcov, max_iter, tol, min_s2):
+    beta, s2, pi, gamma = beta0.copy(), s20.copy(), pi0.copy(), gamma0
+    prev = -np.inf
+    it = 0
+    ll = -np.inf
+    for it in range(max_iter):
+        post, per, ll = _e_step(Yf, mask, beta, s2, pi, t, gamma, Xcov)
+        if ll - prev < tol and it > 5:
+            break
+        prev = ll
+        beta, s2 = m_step_beta(Yf, mask, post, t, min_s2=min_s2)
+        if Xcov is None:
+            pi = np.clip(post.mean(0), 1e-12, None)
+            pi = pi / pi.sum()
+        else:
+            gamma = m_step_gamma(post, Xcov, gamma)
+    post, per, ll = _e_step(Yf, mask, beta, s2, pi, t, gamma, Xcov)
+    pi = np.clip(post.mean(0), 1e-12, None)
+    pi = pi / pi.sum()
+    return dict(ll=float(ll), beta=beta, s2=s2, pi=pi, gamma=gamma, post=post, n_iter=it + 1)
+
+
+# ---------------------------------------------------------------------------
+# Fitting
+# ---------------------------------------------------------------------------
+def fit(Y, K, cov=None, n_starts=40, max_iter=1500, tol=1e-10, seed=20261029,
+        init=None, min_s2=0.5, verbose=False):
+    """Multi-start EM with free mixing proportions.
+
+    init (optional): dict or tuple (beta, s2, pi) (pi used for unconditional models and
+    as initial intercepts log(pi_k/pi_1) for covariate models).
+    Classes are relabelled by ascending slope (fastest rising last).
+    """
     n, Tn = Y.shape
     mask = ~np.isnan(Y)
     Yf = np.where(mask, Y, 0.0)
     t = TIMES[:Tn]
     rng = np.random.default_rng(seed)
-    Xcov = np.column_stack([np.ones(n), cov]) if cov is not None else None
+    Xcov = None if cov is None else np.column_stack([np.ones(n), np.asarray(cov, float)])
+
+    if init is None:
+        b_init = s_init = p_init = None
+    elif isinstance(init, dict):
+        b_init, s_init, p_init = init["beta"], init["s2"], init.get("pi")
+    else:
+        b_init, s_init = init[0], init[1]
+        p_init = init[2] if len(init) > 2 else None
+    if p_init is None and b_init is not None:
+        p_init = np.full(K, 1.0 / K)
 
     starts = []
-    if init is not None:
-        starts.append(init)
-    for _ in range(n_starts):
+    if b_init is not None:
+        if Xcov is not None:
+            g0 = np.zeros((K - 1, Xcov.shape[1]))
+            g0[:, 0] = np.log(np.clip(p_init, 1e-6, None) / np.clip(p_init[0], 1e-6, None))[1:]
+        else:
+            g0 = None
+        starts.append((np.asarray(b_init, float).copy(), np.asarray(s_init, float).copy(),
+                       np.asarray(p_init, float).copy(), g0))
+    n_rand = 0 if (K == 1 and not starts) else n_starts
+    for _ in range(n_rand):
         b = np.column_stack([rng.uniform(2.0, 9.0, K), rng.uniform(-1.5, 2.5, K)])
-        starts.append((b, np.full(K, 9.0)))
+        s = np.full(K, 9.0)
+        if Xcov is not None:
+            g = np.zeros((K - 1, Xcov.shape[1]))
+            g[:, 0] = rng.normal(0.0, 0.6, K - 1)
+            starts.append((b, s, np.full(K, 1.0 / K), g))
+        else:
+            p = rng.dirichlet(np.ones(K)) if K > 1 else np.ones(1)
+            starts.append((b, s, p, None))
+    if not starts:
+        starts.append((np.column_stack([np.full(K, 5.0), np.zeros(K)]), np.full(K, 9.0),
+                       np.full(K, 1.0 / K), None if Xcov is None else np.zeros((K - 1, Xcov.shape[1]))))
 
     best = None
-    for (b0, s0) in starts:
-        beta, s2 = b0.copy(), s0.copy()
-        gamma = np.zeros((K - 1, Xcov.shape[1])) if Xcov is not None else None
-        prev, ll, it = -np.inf, -np.inf, 0
-        for it in range(max_iter):
-            post, ll = posterior(Yf, mask, beta, s2, t, gamma, Xcov)
-            if ll - prev < tol and it > 5:
-                break
-            prev = ll
-            beta, s2 = m_step_beta(Yf, mask, post, t)
-            if Xcov is not None:
-                gamma = m_step_gamma(post, Xcov)
-        post, ll = posterior(Yf, mask, beta, s2, t, gamma, Xcov)
+    lls = []
+    for st in starts:
+        b, s, p, g = st
+        r = _em(Yf, mask, t, b, s, p, g, Xcov, max_iter, tol, min_s2)
+        order = np.argsort(r["beta"][:, 1], kind="stable")
+        r["beta"] = r["beta"][order]
+        r["s2"] = r["s2"][order]
+        r["post"] = r["post"][:, order]
+        r["pi"] = r["post"].mean(0)
+        r["pi"] = r["pi"] / r["pi"].sum()
+        if r["gamma"] is not None:
+            g_old = r["gamma"]
+            ref = order[0]
+            if ref == 0:
+                r["gamma"] = g_old[order[1:] - 1] - 0.0
+            else:
+                base = g_old[ref - 1]
+                new = []
+                for j in order[1:]:
+                    new.append(g_old[j - 1] - base if j != 0 else -base)
+                r["gamma"] = np.vstack(new)
+        r["Xcov"] = Xcov
+        lls.append(r["ll"])
+        if best is None or r["ll"] > best["ll"] + 1e-7:
+            best = r
+            if verbose:
+                print("  new best LL %.4f (iter %d)" % (r["ll"], r["n_iter"]), flush=True)
+    return best, np.array(lls), best
 
-        # 标签规范化：按斜率升序（类1 最平，类K 上升最快）
-        order = np.argsort(beta[:, 1])
-        beta, s2, post = beta[order], s2[order], post[:, order]
-        if Xcov is not None and gamma is not None:
-            gamma = m_step_gamma(post, Xcov)
-            post, ll = posterior(Yf, mask, beta, s2, t, gamma, Xcov)
 
-        if best is None or ll > best["ll"] + 1e-6:
-            best = dict(ll=ll, beta=beta.copy(), s2=s2.copy(), post=post.copy(),
-                        gamma=None if gamma is None else gamma.copy(), iter=it)
-    return best
+def fit_from_params(Y, K, beta, s2, pi):
+    """Evaluate the posterior at fixed parameters (no re-estimation)."""
+    mask = ~np.isnan(Y)
+    Yf = np.where(mask, Y, 0.0)
+    t = TIMES[:Y.shape[1]]
+    post, per, ll = _e_step(Yf, mask, np.asarray(beta, float), np.asarray(s2, float),
+                            np.asarray(pi, float), t, None, None)
+    return dict(ll=float(ll), beta=np.asarray(beta, float), s2=np.asarray(s2, float),
+                pi=np.asarray(pi, float), gamma=None, post=post, n_iter=0)
 
 
-def metrics(res, n, K, pcov=0):
+# ---------------------------------------------------------------------------
+# Information criteria and fit summaries
+# ---------------------------------------------------------------------------
+def metrics(res, n, K):
     ll = res["ll"]
-    npar = K * 3 + (K - 1) + (0 if pcov == 0 else (K - 1) * pcov)
-    p = np.clip(res["post"], 1e-12, 1)
+    npar = 3 * K + (K - 1)
+    p = np.clip(res["post"], 1e-12, 1.0)
     ent = 1 - (-(p * np.log(p)).sum(1)).sum() / (n * np.log(K)) if K > 1 else 1.0
     share = p.mean(0)
-    return dict(类数=K, 对数似然=ll, 自由参数=npar,
-                AIC=-2 * ll + 2 * npar,
-                BIC=-2 * ll + npar * np.log(n),
-                aBIC=-2 * ll + npar * np.log((n + 2) / 24.0),
-                entropy=ent, 最小组占比=share.min(),
-                各类占比=" / ".join("%.1f%%" % (100 * s) for s in share))
+    return dict(K=int(K), n=int(n), npar=int(npar), LL=float(ll),
+                AIC=float(-2 * ll + 2 * npar),
+                BIC=float(-2 * ll + npar * np.log(n)),
+                aBIC=float(-2 * ll + npar * np.log((n + 2) / 24.0)),
+                entropy=float(ent), avepp=float(res["post"].max(1).mean()),
+                min_share=float(share.min()))
 
 
-# ----------------------------------------------------------------------
-# 稳健标准误（聚类 sandwich）
-# ----------------------------------------------------------------------
-def pack(beta, s2, gamma):
-    parts = [beta.ravel(), np.log(s2)]
+# ---------------------------------------------------------------------------
+# Cluster-robust sandwich covariance (household cluster)
+# ---------------------------------------------------------------------------
+def pack(beta, s2, pi=None, gamma=None):
+    parts = [np.asarray(beta).ravel(), np.log(np.asarray(s2))]
     if gamma is not None:
-        parts.append(gamma.ravel())
+        parts.append(np.asarray(gamma).ravel())
+    else:
+        if pi is not None and len(pi) > 1:
+            pi = np.clip(np.asarray(pi, float), 1e-12, None)
+            parts.append(np.log(pi[1:] / pi[0]))
     return np.concatenate(parts)
 
 
-def unpack(theta, K, pcov):
+def unpack(theta, K, Xcov=None):
     beta = theta[:2 * K].reshape(K, 2)
     s2 = np.exp(theta[2 * K:3 * K])
-    gamma = None
-    if pcov > 0:
-        gamma = theta[3 * K:].reshape(K - 1, pcov)
+    if Xcov is not None and Xcov.shape[1] > 0:
+        p = Xcov.shape[1]
+        gamma = theta[3 * K:].reshape(K - 1, p)
+    else:
+        gamma = None
     return beta, s2, gamma
 
 
-def vcov_cluster(theta, Yf, mask, t, K, Xcov, clu):
-    """按户聚合的 sandwich 协方差：A = Hessian(-LL)，meat = Σ_c s_c s_c'"""
-    n, Tn = Yf.shape
-    pcov = Xcov.shape[1]
+def _per_obs_negll(theta, Y, mask, t, K, Xcov):
+    Yf = np.where(mask, Y, 0.0)
+    beta = theta[:2 * K].reshape(K, 2)
+    s2 = np.exp(theta[2 * K:3 * K])
+    llk = class_loglik(Yf, mask, beta, s2, t)
+    if Xcov is not None and Xcov.shape[1] > 0:
+        gamma = theta[3 * K:].reshape(K - 1, Xcov.shape[1])
+        eta = _cov_eta(Xcov, gamma)
+        joint = llk + eta - logsumexp_rows(eta)[:, None]
+    else:
+        logits = np.concatenate([[0.0], theta[3 * K:]])
+        logits = logits - logits.max()
+        pi = np.exp(logits)
+        pi = pi / pi.sum()
+        joint = llk + np.log(pi)[None, :]
+    lse = logsumexp_rows(joint)
+    return -lse
+
+
+def vcov_cluster(theta, Yf, mask, t, K, Xcov, clu, eps_score=1e-5, eps_hess=1e-4):
+    """Cluster-robust sandwich covariance: A = Hessian(-logL), meat = sum_c s_c s_c'."""
+    Y = Yf  # Yf has zeros at missing positions, mask marks observed
+    n = Y.shape[0]
     p = len(theta)
+    Xcov_ = None if (Xcov is None or Xcov.shape[1] == 0) else Xcov
 
-    def ind_loglik(th):
-        beta, s2, gamma = unpack(th, K, pcov)
-        _, lse, _ = posterior(Yf, mask, beta, s2, t, gamma, Xcov, return_ind=True)
-        return lse, beta, s2, gamma
-
-    # 个体得分矩阵（数值差分）
+    # scores (n x p)
     G = np.zeros((n, p))
     for j in range(p):
-        h = 1e-5 * max(1.0, abs(theta[j]))
+        h = eps_score * max(1.0, abs(theta[j]))
         tp, tm = theta.copy(), theta.copy()
         tp[j] += h
         tm[j] -= h
-        lp, _, _, _ = ind_loglik(tp)
-        lm, _, _, _ = ind_loglik(tm)
-        G[:, j] = (lp - lm) / (2 * h)
+        G[:, j] = (-_per_obs_negll(tp, Y, mask, t, K, Xcov_) + _per_obs_negll(tm, Y, mask, t, K, Xcov_)) / (2 * h)
 
-    # Hessian(-LL)
+    # Hessian of -logL
     A = np.zeros((p, p))
     for i in range(p):
-        hi = 1e-4 * max(1.0, abs(theta[i]))
+        hi = eps_hess * max(1.0, abs(theta[i]))
         for j in range(i, p):
-            hj = 1e-4 * max(1.0, abs(theta[j]))
+            hj = eps_hess * max(1.0, abs(theta[j]))
             tpp, tpm, tmp, tmm = theta.copy(), theta.copy(), theta.copy(), theta.copy()
             tpp[i] += hi; tpp[j] += hj
             tpm[i] += hi; tpm[j] -= hj
             tmp[i] -= hi; tmp[j] += hj
             tmm[i] -= hi; tmm[j] -= hj
-            fpp = -ind_loglik(tpp)[0].sum()
-            fpm = -ind_loglik(tpm)[0].sum()
-            fmp = -ind_loglik(tmp)[0].sum()
-            fmm = -ind_loglik(tmm)[0].sum()
+            fpp = _per_obs_negll(tpp, Y, mask, t, K, Xcov_).sum()
+            fpm = _per_obs_negll(tpm, Y, mask, t, K, Xcov_).sum()
+            fmp = _per_obs_negll(tmp, Y, mask, t, K, Xcov_).sum()
+            fmm = _per_obs_negll(tmm, Y, mask, t, K, Xcov_).sum()
             A[i, j] = A[j, i] = (fpp - fpm - fmp + fmm) / (4 * hi * hj)
 
-    # meat：按户求和
-    df = pd.DataFrame(G)
-    df["c"] = clu
-    Gc = df.groupby("c").sum().to_numpy()
+    clu = np.asarray(clu).astype(str)
+    order = np.argsort(clu, kind="stable")
+    cl_sorted = clu[order]
+    Gs = G[order]
+    _, start = np.unique(cl_sorted, return_index=True)
+    Gc = np.add.reduceat(Gs, start, axis=0)
     meat = Gc.T @ Gc
-
-    Ainv = np.linalg.pinv(A)
+    evals, evecs = np.linalg.eigh(A)
+    inv_ev = np.where(evals > 1e-8, 1.0 / evals, 0.0)
+    Ainv = (evecs * inv_ev) @ evecs.T
     V = Ainv @ meat @ Ainv
     return V, A, meat
-
-
-# ----------------------------------------------------------------------
-def main():
-    d = pd.read_csv(DATA, encoding="utf-8-sig")
-    d = d[d["cohort_main"] == 1].reset_index(drop=True)
-    Y = d[["cesd11", "cesd13", "cesd15"]].to_numpy(float)
-    n = len(d)
-    miss = np.isnan(Y)
-    print("队列 n = %d" % n)
-    print("各时点缺失：%s" % dict(zip(YEARS, miss.sum(0).tolist())))
-    both = ((miss[:, 1]) & (miss[:, 2])).sum()
-    print("仅基线一个时点：%d（%.1f%%）  三点齐备：%d（%.1f%%）"
-          % (both, 100 * both / n, n - miss.any(1).sum(), 100 * (n - miss.any(1).sum()) / n))
-
-    # ---------- 1..5 类 ----------
-    print("\n[1] 拟合 K=1..5（无条件模型）")
-    rows, fits = [], {}
-    for K in range(1, 6):
-        r = fit(Y, K, n_starts=40)
-        fits[K] = r
-        rows.append(metrics(r, n, K))
-        print("   K=%d  LL=%.1f  最小组=%.1f%%" % (K, r["ll"], 100 * r["post"].mean(0).min()))
-    cmp_df = pd.DataFrame(rows)
-    cmp_df.to_csv(os.path.join(BASE, "traj_Kcompare.csv"), index=False, encoding="utf-8-sig")
-    print(cmp_df.to_string(index=False))
-
-    # ---------- 主模型 3 类 ----------
-    r3 = fits[3]
-    print("\n[2] 主模型（3 类，线性）轨迹参数")
-    prof = []
-    for g in range(3):
-        b0, b1 = r3["beta"][g]
-        prof.append(dict(类别=CLASS_LABEL[g + 1], 占比=float(r3["post"][:, g].mean()),
-                         截距=float(b0), 斜率=float(b1),
-                         y2011=float(b0), y2013=float(b0 + 2 * b1), y2015=float(b0 + 4 * b1),
-                         残差方差=float(r3["s2"][g])))
-    prof_df = pd.DataFrame(prof)
-    print(prof_df.round(3).to_string(index=False))
-
-    d["traj_class"] = r3["post"].argmax(1) + 1
-    d["traj_prob"] = r3["post"].max(1)
-    for g in range(3):
-        d["traj_p%d" % (g + 1)] = r3["post"][:, g]
-
-    print("\n[3] 三类人群特征")
-    feat = []
-    for g in [1, 2, 3]:
-        s = d[d["traj_class"] == g]
-        feat.append(dict(
-            类别=CLASS_LABEL[g], n=len(s), 占比=len(s) / n,
-            基线CESD=s["cesd11"].mean(),
-            实测2013=s["cesd13"].mean(), 实测2015=s["cesd15"].mean(),
-            新发抑郁2013=s["dep13"].mean(), 新发抑郁2015=s["dep15"].mean(),
-            环境评分=s["env_score"].mean(),
-            环境差=float((s["env_level"] == "差").mean()),
-            环境中=float((s["env_level"] == "中").mean()),
-            环境好=float((s["env_level"] == "好").mean()),
-            平均后验概率=s["traj_prob"].mean()))
-    feat_df = pd.DataFrame(feat)
-    print(feat_df.round(3).to_string(index=False))
-
-    # ---------- 3 类 + 环境三档（一步法） ----------
-    print("\n[4] 3 类 + 环境三档（参照：环境差；聚类稳健 SE）")
-    sub = d["env_level"].isin(["差", "中", "好"]).to_numpy()
-    Yc = Y[sub]
-    mid = (d.loc[sub, "env_level"] == "中").to_numpy(float)
-    good = (d.loc[sub, "env_level"] == "好").to_numpy(float)
-    cov = np.column_stack([mid, good])
-    Xcov = np.column_stack([np.ones(sub.sum()), cov])
-    rc = fit(Yc, 3, cov=cov, n_starts=12, seed=7, init=(r3["beta"], r3["s2"]))
-    nc = int(sub.sum())
-    print("   n = %d   LL = %.1f" % (nc, rc["ll"]))
-    print("   gamma:\n%s" % np.round(rc["gamma"], 4))
-    print("   带协变量模型的轨迹参数：\n%s" % np.round(rc["beta"], 3))
-
-    theta = pack(rc["beta"], rc["s2"], rc["gamma"])
-    clu = d.loc[sub, "householdID"].to_numpy()
-    mask_c = ~np.isnan(Yc)
-    V, A, meat = vcov_cluster(theta, np.where(mask_c, Yc, 0), mask_c, TIMES, 3, Xcov, clu)
-    se = np.sqrt(np.clip(np.diag(V), 0, None))
-    K = 3
-    se_g = se[3 * K:].reshape(K - 1, 3)
-
-    or_rows = []
-    for k in range(K - 1):
-        for j, nm in [(1, "环境中 vs 差"), (2, "环境好 vs 差")]:
-            b = rc["gamma"][k, j]
-            s = se_g[k, j]
-            or_rows.append(dict(
-                对比="%s vs 差" % ("环境中" if j == 1 else "环境好"),
-                结局="%s vs 类1" % CLASS_LABEL[k + 2],
-                beta=b, SE=s, OR=np.exp(b),
-                CI下限=np.exp(b - 1.96 * s), CI上限=np.exp(b + 1.96 * s),
-                z=b / s if s > 0 else np.nan,
-                p=2 * (1 - 0.5 * (1 + np.math.erf(abs(b / s) / np.sqrt(2)))) if s > 0 else np.nan))
-    or_df = pd.DataFrame(or_rows)
-    print(or_df.round(3).to_string(index=False))
-
-    # 趋势检验：把三档当连续（0/1/2）
-    trend = np.where(mid == 1, 1.0, np.where(good == 1, 2.0, 0.0))
-    rt = fit(Yc, 3, cov=trend[:, None], n_starts=12, seed=9, init=(r3["beta"], r3["s2"]))
-    Xt = np.column_stack([np.ones(nc), trend])
-    Vt, _, _ = vcov_cluster(pack(rt["beta"], rt["s2"], rt["gamma"]),
-                            np.where(mask_c, Yc, 0), mask_c, TIMES, 3, Xt, clu)
-    se_t = np.sqrt(np.clip(np.diag(Vt), 0, None))[9:].reshape(2, 2)
-    for k in range(2):
-        b = rt["gamma"][k, 1]
-        s = se_t[k, 1]
-        or_rows.append(dict(对比="每升高一档（趋势）", 结局="%s vs 类1" % CLASS_LABEL[k + 2],
-                            beta=b, SE=s, OR=np.exp(b),
-                            CI下限=np.exp(b - 1.96 * s), CI上限=np.exp(b + 1.96 * s),
-                            z=b / s,
-                            p=2 * (1 - 0.5 * (1 + np.math.erf(abs(b / s) / np.sqrt(2))))))
-    or_df = pd.DataFrame(or_rows)
-    or_df.to_csv(os.path.join(BASE, "traj_or.csv"), index=False, encoding="utf-8-sig")
-
-    prof_df.to_csv(os.path.join(BASE, "traj_class_profile.csv"), index=False, encoding="utf-8-sig")
-    feat_df.to_csv(os.path.join(BASE, "traj_feat.csv"), index=False, encoding="utf-8-sig")
-    d[["ID", "householdID", "cesd11", "cesd13", "cesd15", "env_level", "env_score",
-       "traj_class", "traj_prob", "traj_p1", "traj_p2", "traj_p3"]].to_csv(
-        os.path.join(BASE, "traj_posterior.csv"), index=False, encoding="utf-8-sig")
-
-    # ---------- 图 ----------
-    try:
-        import matplotlib
-        matplotlib.use("Agg")
-        import matplotlib.pyplot as plt
-        plt.rcParams["font.sans-serif"] = ["Microsoft YaHei", "SimHei"]
-        plt.rcParams["axes.unicode_minus"] = False
-        colors = ["#2E6E9E", "#8C8C8C", "#C0392B"]
-        fig, ax = plt.subplots(figsize=(7.2, 4.6), dpi=200)
-        xs = TIMES
-        for g in range(3):
-            b0, b1 = r3["beta"][g]
-            ax.plot(xs, [b0, b0 + 2 * b1, b0 + 4 * b1], "-o", color=colors[g], lw=2,
-                    ms=5, label="%s（%.1f%%）" % (CLASS_LABEL[g + 1], 100 * r3["post"][:, g].mean()))
-            sub_m = d[d["traj_class"] == g + 1]
-            for yi, col in [(1, "cesd13"), (2, "cesd15")]:
-                v = sub_m[col].mean()
-                se_ = sub_m[col].std() / np.sqrt(sub_m[col].notna().sum())
-                ax.errorbar(TIMES[yi], v, yerr=1.96 * se_, fmt="s", color=colors[g],
-                            ms=3.5, alpha=.35, capsize=2)
-        ax.set_xticks(TIMES)
-        ax.set_xticklabels(YEARS)
-        ax.set_xlabel("调查年份")
-        ax.set_ylabel("CES-D 得分（0–30）")
-        ax.set_title("图 2  基线短睡人群的抑郁症状转化轨迹（LCGA，3 类，线性）", fontsize=11)
-        ax.axhline(10, ls="--", lw=1, color="#B03A2E", alpha=.7)
-        ax.text(0.02, 10.4, "抑郁阈值 CES-D=10", fontsize=8, color="#B03A2E")
-        ax.legend(frameon=False, fontsize=9, loc="upper left")
-        ax.spines["top"].set_visible(False)
-        ax.spines["right"].set_visible(False)
-        ax.set_ylim(0, 18)
-        fig.tight_layout()
-        fig.savefig(os.path.join(BASE, "旧版_三类轨迹草图.png"))
-        print("\n图已保存 旧版_三类轨迹草图.png")
-    except Exception as e:
-        print("绘图失败：", e)
-
-    print("\n全部输出写入", BASE)
-
-
-if __name__ == "__main__":
-    main()

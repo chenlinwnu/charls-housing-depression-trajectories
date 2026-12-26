@@ -263,46 +263,49 @@ def fig3():
     tp = pd.read_csv(os.path.join(HERE, "traj_main_posterior.csv"), encoding="utf-8-sig")
     years = [2011, 2013, 2015]
     shares = [p["share"] * 100 for p in lc["profile"]]
-    names = ["Low-decreasing", "Stable-moderate", "Rising-high"]
+    names = [p["label"] for p in lc["profile"]]
+    disp = ["Moderate-\ndecreasing", "Very-low\ndecreasing", "High-\nrising", "High-steep\nrising"]
 
-    fig = plt.figure(figsize=(S.W2, 62 * S.MM))
-    gs = fig.add_gridspec(1, 3, width_ratios=[1.15, 1.05, 0.8], wspace=0.42,
+    fig = plt.figure(figsize=(S.W2, 68 * S.MM))
+    gs = fig.add_gridspec(1, 3, width_ratios=[1.28, 1.00, 0.92], wspace=0.48,
                           left=0.065, right=0.985, top=0.90, bottom=0.16)
     axa = fig.add_subplot(gs[0, 0])
     axb = fig.add_subplot(gs[0, 1])
     axc = fig.add_subplot(gs[0, 2])
 
-    # ---- a: model-implied trajectories ----
-    for g in range(3):
+    # ---- a: model-implied trajectories (K = 4, free pi) ----
+    label_y = [4.55, 1.35, 8.55, 16.95]
+    for g in range(4):
         pts = lc["profile"][g]["points"]
         mu = [p["mu"] for p in pts]
         lo = [p["lo"] for p in pts]
         hi = [p["hi"] for p in pts]
-        axa.fill_between(years, lo, hi, color=S.CLS[g], alpha=0.18, lw=0)
-        axa.plot(years, mu, color=S.CLS[g], lw=1.1, marker="o", ms=3.2, mec="white", mew=0.5)
-        axa.annotate("%s\n%.1f%%" % (names[g], shares[g]), xy=(2015.05, mu[-1]),
-                     xytext=(2, 0), textcoords="offset points", fontsize=5.8,
-                     color=S.CLS[g] if g != 2 else "#B36B00", va="center", ha="left")
+        axa.fill_between(years, lo, hi, color=S.CLS[g], alpha=0.16, lw=0)
+        axa.plot(years, mu, color=S.CLS[g], lw=1.15, marker="o", ms=3.2, mec="white", mew=0.5)
+        axa.annotate("%s\n%.1f%%" % (disp[g], shares[g]), xy=(2015.06, label_y[g]),
+                     xytext=(2, 0), textcoords="offset points", fontsize=5.2,
+                     color=S.CLS_TEXT[g], va="center", ha="left", linespacing=1.15)
     axa.axhline(10, color="#444444", lw=0.7, ls=(0, (3, 2)))
-    axa.text(2010.85, 10.55, "Clinical threshold (CES-D-10 = 10)", fontsize=5.5, color="#444444")
+    axa.text(2010.95, 10.75, "Clinical threshold (CES-D-10 = 10)", fontsize=5.2, color="#444444",
+             bbox=dict(fc="white", ec="none", alpha=0.75, pad=0.3))
     axa.set_xticks(years)
     axa.set_xticklabels(["2011", "2013", "2015"])
-    axa.set_xlim(2010.6, 2016.2)
+    axa.set_xlim(2010.6, 2019.6)
     axa.set_ylim(0, 20)
     axa.set_ylabel("CES-D-10 score")
     axa.set_xlabel("Wave")
-    axa.set_title("Modelled trajectories", fontsize=6.8, loc="left")
+    axa.set_title("Modelled trajectories (K = 4)", fontsize=6.8, loc="left")
     S.panel(axa, "a", dx=-0.16, dy=1.03)
 
     # ---- b: individual observed trajectories ----
-    for g in range(1, 4):
+    for g in range(1, 5):
         s = tp[tp.traj_class == g]
-        if len(s) > 260:
-            s = s.sample(260, random_state=7 + g)
+        if len(s) > 240:
+            s = s.sample(240, random_state=6 + g)
         for _, row in s.iterrows():
             axb.plot(years, [row.cesd11, row.cesd13, row.cesd15], color=S.CLS[g - 1],
-                     lw=0.3, alpha=0.16, zorder=1)
-    for g in range(3):
+                     lw=0.3, alpha=0.15, zorder=1)
+    for g in range(4):
         pts = lc["profile"][g]["points"]
         axb.plot(years, [p["mu"] for p in pts], color=S.CLS[g], lw=1.2, zorder=3)
     axb.axhline(10, color="#444444", lw=0.7, ls=(0, (3, 2)))
@@ -316,8 +319,9 @@ def fig3():
     S.panel(axb, "b", dx=-0.14, dy=1.03)
 
     # ---- c: posterior probability of the assigned class ----
-    data = [tp.loc[tp.traj_class == g, "traj_prob"].to_numpy() for g in (1, 2, 3)]
-    bp = axc.boxplot(data, widths=0.55, patch_artist=True, showfliers=False)
+    data = [tp.loc[tp.traj_class == g, "traj_prob"].to_numpy() for g in (1, 2, 3, 4)]
+    xpos = np.arange(1, 5)
+    bp = axc.boxplot(data, positions=xpos, widths=0.58, patch_artist=True, showfliers=False)
     for patch, c in zip(bp["boxes"], S.CLS):
         patch.set_facecolor(c)
         patch.set_alpha(0.55)
@@ -333,13 +337,14 @@ def fig3():
             line.set_linewidth(0.5)
     for g, d in enumerate(data):
         axc.plot(g + 1, d.mean(), marker="D", ms=3.0, color="white", mec="#333333", mew=0.5, zorder=5)
-        axc.text(g + 1, 1.06, "%.2f" % d.mean(), ha="center", fontsize=5.6)
-    axc.set_xticks([1, 2, 3])
-    axc.set_xticklabels(["Low-\ndecreasing", "Stable-\nmoderate", "Rising-\nhigh"], fontsize=5.6)
-    axc.set_ylim(0.25, 1.12)
+        axc.text(g + 1, 1.06, "%.2f" % d.mean(), ha="center", fontsize=5.4)
+    axc.set_xticks(xpos)
+    axc.set_xticklabels(["Mod.", "V-low", "High", "Steep"], fontsize=5.4)
+    axc.set_ylim(0.25, 1.14)
     axc.set_ylabel("Posterior probability")
+    axc.set_xlabel("Assigned class")
     axc.set_title("Classification certainty", fontsize=6.8, loc="left")
-    S.panel(axc, "c", dx=-0.22, dy=1.03)
+    S.panel(axc, "c", dx=-0.24, dy=1.03)
     p1, p2 = S.save(fig, "Figure3")
     return p1, p2
 
@@ -350,67 +355,66 @@ def fig4():
     cross = {(g, c): v for g, d in lc["cross_env_class"].items() for c, v in d.items()}
     groups = ["差", "中", "好"]
     glab = {"差": "Poor", "中": "Middle", "好": "Good"}
-    tot = {g: sum(cross[(g, str(c))] for c in (1, 2, 3)) for g in groups}
+    tot = {g: sum(cross[(g, str(c))] for c in (1, 2, 3, 4)) for g in groups}
 
-    fig = plt.figure(figsize=(S.W2, 128 * S.MM))
-    axa = fig.add_axes([0.075, 0.655, 0.50, 0.255])
-    axb = fig.add_axes([0.450, 0.100, 0.240, 0.400])
-    axt = fig.add_axes([0.700, 0.100, 0.290, 0.400])
+    fig = plt.figure(figsize=(S.W2, 140 * S.MM))
+    axa = fig.add_axes([0.075, 0.655, 0.50, 0.265])
+    axb = fig.add_axes([0.450, 0.100, 0.240, 0.415])
+    axt = fig.add_axes([0.700, 0.100, 0.290, 0.415])
 
-    # ---- a stacked composition ----
+    # ---- a: stacked composition (4 classes) ----
     bottom = np.zeros(3)
     x = np.arange(3)
-    for ci in range(3):
+    for ci in range(4):
         vals = np.array([cross[(g, str(ci + 1))] / tot[g] * 100 for g in groups])
         axa.bar(x, vals, bottom=bottom, width=0.58, color=S.CLS[ci], edgecolor="white", lw=0.6,
                 label=S.CLS_LAB[ci])
         for xi, g in enumerate(groups):
-            n = cross[(g, str(ci + 1))]
-            axa.text(xi, bottom[xi] + vals[xi] / 2, "%.1f%%\n(n = %d)" % (vals[xi], n),
-                     ha="center", va="center", fontsize=5.3,
-                     color="white" if ci != 1 else "#22303A")
+            axa.text(xi, bottom[xi] + vals[xi] / 2, "%.1f%%" % vals[xi],
+                     ha="center", va="center", fontsize=4.9,
+                     color="#3A2500" if ci == 2 else "white")
         bottom += vals
     axa.set_xticks(x)
     axa.set_xticklabels(["%s\n(n = %d)" % (glab[g], tot[g]) for g in groups])
     axa.set_ylim(0, 100)
     axa.set_ylabel("Trajectory class membership (%)")
     axa.set_xlabel("Baseline environmental quality")
-    axa.legend(loc="upper center", bbox_to_anchor=(0.45, 1.20), ncol=3, frameon=False,
-               handlelength=1.2, columnspacing=1.4)
+    axa.legend(loc="upper center", bbox_to_anchor=(0.45, 1.19), ncol=4, frameon=False,
+               handlelength=1.0, columnspacing=1.0, handletextpad=0.4, fontsize=5.3)
     S.panel(axa, "a", dx=-0.10, dy=1.04)
 
-    # ---- b forest: rising-high vs low-decreasing ----
+    # ---- b forest: high-steep rising (class 4) vs moderate-decreasing (class 1) ----
     m = m2["main"]
     sc = m2["sens"]["S_corr"]
     onc = load("results_onestep")
     rows = []
     for lab, key, n in [("Model 1 (crude)", "M1", 1855), ("Model 2 (+ demographics)", "M2", 1853),
                         ("Model 3 (+ behaviours)", "M3", 1852)]:
-        r = m[key]["params"]["env_good_class3"]
+        r = m[key]["params"]["env_good_class4"]
         rows.append(dict(label="%s, n = %s" % (lab, "{:,}".format(n)), est=r["OR"], lo=r["lo"], hi=r["hi"], p=fmt_p(r["p"]), color=S.BLUE))
     rows.append(dict(label="", note="Middle vs poor, Model 3"))
-    r = m["M3"]["params"]["env_mid_class3"]
+    r = m["M3"]["params"]["env_mid_class4"]
     rows.append(dict(label="Model 3, n = 1,852", est=r["OR"], lo=r["lo"], hi=r["hi"],
                      p=fmt_p(r["p"]), color=S.BLUE))
     rows.append(dict(label="", note="Dose-response, Model 3"))
-    for lab, key, mk in [("Trend (per grade)", "env_trend_class3", "M3_trend"),
-                         ("Per 10 points", "env10_class3", "M3_cont")]:
+    for lab, key, mk in [("Trend (per grade)", "env_trend_class4", "M3_trend"),
+                         ("Per 10 points", "env10_class4", "M3_cont")]:
         r = m[mk]["params"][key]
         rows.append(dict(label=lab, est=r["OR"], lo=r["lo"], hi=r["hi"], p=fmt_p(r["p"]),
                          color=S.BLUE, marker="D"))
     rows.append(dict(label="", note="Alternative estimators (good vs poor)"))
-    r = onc["M3"]["params"]["env_good_class3"]
+    r = onc["M3"]["params"]["env_good_class4"]
     rows.append(dict(label="One-step joint model, n = 1,841", est=r["OR"], lo=r["lo"], hi=r["hi"],
                      p=fmt_p(r["p"]), color=S.ORANGE))
-    r = sc["env_good_class3"]
+    r = sc["env_good_class4"]
     rows.append(dict(label="Posterior-corrected, n = 1,852", est=r["OR"], lo=r["lo"], hi=r["hi"],
                      p="%.3f" % r["p"], color=S.ORANGE))
 
     ylim = (-2.0, len(rows) + 0.15)
-    ys = forest_rows(axb, rows, (0.40, 1.60), "Odds ratio for rising-high vs low-decreasing",
+    ys = forest_rows(axb, rows, (0.40, 1.60), "Odds ratio for high-steep rising vs moderate-decreasing",
                      fs=5.9, ylim=ylim)
     forest_text(axt, rows, ys, fs=5.9, bot=-2.0)
-    axb.set_title("Odds of the rising-high class", fontsize=6.8, loc="left", pad=8)
+    axb.set_title("Odds of the high-steep rising class", fontsize=6.8, loc="left", pad=8)
     S.panel(axb, "b", dx=-0.92, dy=1.04)
     p1, p2 = S.save(fig, "Figure4")
     return p1, p2
@@ -421,26 +425,26 @@ def fig5():
     mn = load("results_inter")      # main (no-anxiety) specification, n = 1,852
     sc = load("results_sens_cohorts")
     s = m2["sens"]
-    main_ = m2["main"]["M3"]["params"]["env_good_class3"]
+    main_ = m2["main"]["M3"]["params"]["env_good_class4"]
 
     # ---------------- panel a: exploratory interactions ----------------
     rows_a = []
-    nprod = mn["inter_sex"]["res"]["params"]["env10_female_class3"]
+    nprod = mn["inter_sex"]["res"]["params"]["env10_female_class4"]
     rows_a.append(dict(label="Env score \u00d7 female (product term)", est=nprod["OR"], lo=nprod["lo"],
                        hi=nprod["hi"], p=fmt_p(nprod["p"]), color=S.BLUE))
     rows_a.append(dict(label="", note="Likelihood-ratio P = %.3f" % mn["inter_sex"]["lrt"]["p"]))
-    ns = mn["inter_sleep"]["res"]["params"]["env10_sleep_class3"]
+    ns = mn["inter_sleep"]["res"]["params"]["env10_sleep_class4"]
     rows_a.append(dict(label="Env score \u00d7 sleep hours (product term)", est=ns["OR"], lo=ns["lo"],
                        hi=ns["hi"], p=fmt_p(ns["p"]), color=S.BLUE))
     rows_a.append(dict(label="", note="Likelihood-ratio P = %.3f" % mn["inter_sleep"]["lrt"]["p"]))
     rows_a.append(dict(label="", note="Stratified env score, per 10 points (Model 3)"))
     for lab in ["male", "female"]:
-        r = mn["strat_sex"][lab]["params"]["env10_class3"]
+        r = mn["strat_sex"][lab]["params"]["env10_class4"]
         rows_a.append(dict(label="%s (n = %s)" % (lab.capitalize(), "{:,}".format(mn["strat_sex"][lab]["n"])),
                            est=r["OR"], lo=r["lo"], hi=r["hi"],
                            p=fmt_p(r["p"]), color=S.BLUE, marker="D"))
 
-    # ---------------- panel b: nine sensitivity analyses ----------------
+    # ---------------- panel b: sensitivity analyses ----------------
     rows_b = [dict(label="Main analysis (Model 3)", est=main_["OR"], lo=main_["lo"], hi=main_["hi"],
                    p=fmt_p(main_["p"]), color=S.BLUE)]
 
@@ -450,37 +454,37 @@ def fig5():
     def lab5(txt, n):
         return "%s (n = %s)" % (txt, "{:,}".format(int(n)))
 
-    rows_b.append(dict(label=lab5("(1)  CES-D-10 \u226512 cutoff", sc["S1_cut12"]["n_analysed"]),
-                       **r1(sc["S1_cut12"]["params"]["env_good_class3"])))
-    rows_b.append(dict(label=lab5("(2)  9-item CES-D \u226510", sc["S2_c9_10"]["n_analysed"]),
-                       **r1(sc["S2_c9_10"]["params"]["env_good_class3"])))
-    rows_b.append(dict(label=lab5("(2)  9-item CES-D \u22659", sc["S3_c9_9"]["n_analysed"]),
-                       **r1(sc["S3_c9_9"]["params"]["env_good_class3"])))
-    rows_b.append(dict(label=lab5("(4)  + PM2.5", s["S4a_pm25"]["n"]),
-                       **r1(s["S4a_pm25"]["params"]["env_good_class3"])))
-    rows_b.append(dict(label=lab5("(4)  + indoor temperature", s["S4b_temp"]["n"]),
-                       **r1(s["S4b_temp"]["params"]["env_good_class3"])))
-    rows_b.append(dict(label=lab5("(5)  + baseline CES-D-10", s["S5_basecesd"]["n"]),
-                       **r1(s["S5_basecesd"]["params"]["env_good_class3"])))
-    rows_b.append(dict(label=lab5("(6)  Rural residents", s["S6_rural"]["n"]),
-                       **r1(s["S6_rural"]["params"]["env_good_class3"])))
-    rows_b.append(dict(label=lab5("(6)  Urban residents", s["S6_urban"]["n"]),
-                       **r1(s["S6_urban"]["params"]["env_good_class3"])))
-    rows_b.append(dict(label=lab5("(6)  Men", s["S6_male"]["n"]),
-                       **r1(s["S6_male"]["params"]["env_good_class3"])))
-    rows_b.append(dict(label=lab5("(6)  Women", s["S6_female"]["n"]),
-                       **r1(s["S6_female"]["params"]["env_good_class3"])))
-    rows_b.append(dict(label=lab5("(7)  Multiple imputation", s["S7_MI"]["n"]),
-                       **r1(s["S7_MI"]["env_good_class3"])))
-    rows_b.append(dict(label=lab5("(8)  Inverse-probability weighting", s["S8_IPW"]["n"]),
-                       **r1(s["S8_IPW"]["params"]["env_good_class3"])))
-    rows_b.append(dict(label="(9)  Sleep-aid users excluded", note="not estimable (not asked in 2011)"))
+    rows_b.append(dict(label=lab5("S1  CES-D-10 \u226512 cutoff", sc["S1_cut12"]["n_analysed"]),
+                       **r1(sc["S1_cut12"]["params"]["env_good_class4"])))
+    rows_b.append(dict(label=lab5("S2  9-item CES-D \u226510", sc["S2_c9_10"]["n_analysed"]),
+                       **r1(sc["S2_c9_10"]["params"]["env_good_class4"])))
+    rows_b.append(dict(label=lab5("S3  9-item CES-D \u22659", sc["S3_c9_9"]["n_analysed"]),
+                       **r1(sc["S3_c9_9"]["params"]["env_good_class4"])))
+    rows_b.append(dict(label=lab5("S4a  + PM2.5", s["S4a_pm25"]["n"]),
+                       **r1(s["S4a_pm25"]["params"]["env_good_class4"])))
+    rows_b.append(dict(label=lab5("S4b  + indoor temperature", s["S4b_temp"]["n"]),
+                       **r1(s["S4b_temp"]["params"]["env_good_class4"])))
+    rows_b.append(dict(label=lab5("S5  + baseline CES-D-10", s["S5_basecesd"]["n"]),
+                       **r1(s["S5_basecesd"]["params"]["env_good_class4"])))
+    rows_b.append(dict(label=lab5("S6  Rural residents", s["S6_rural"]["n"]),
+                       **r1(s["S6_rural"]["params"]["env_good_class4"])))
+    rows_b.append(dict(label=lab5("S6  Urban residents", s["S6_urban"]["n"]),
+                       **r1(s["S6_urban"]["params"]["env_good_class4"])))
+    rows_b.append(dict(label=lab5("S6  Men", s["S6_male"]["n"]),
+                       **r1(s["S6_male"]["params"]["env_good_class4"])))
+    rows_b.append(dict(label=lab5("S6  Women", s["S6_female"]["n"]),
+                       **r1(s["S6_female"]["params"]["env_good_class4"])))
+    rows_b.append(dict(label=lab5("S7  Multiple imputation", s["S7_MI"]["n"]),
+                       **r1(s["S7_MI"]["env_good_class4"])))
+    rows_b.append(dict(label=lab5("S8  Inverse-probability weighting", s["S8_IPW"]["n"]),
+                       **r1(s["S8_IPW"]["params"]["env_good_class4"])))
+    rows_b.append(dict(label="S9  Sleep-aid users excluded", note="not estimable (not asked in 2011)"))
 
-    fig = plt.figure(figsize=(S.W2, 168 * S.MM))
-    axa_f = fig.add_axes([0.335, 0.800, 0.255, 0.155])
-    axa_t = fig.add_axes([0.595, 0.800, 0.385, 0.155])
-    axb_f = fig.add_axes([0.335, 0.170, 0.255, 0.555])
-    axb_t = fig.add_axes([0.595, 0.170, 0.385, 0.555])
+    fig = plt.figure(figsize=(S.W2, 172 * S.MM))
+    axa_f = fig.add_axes([0.335, 0.795, 0.255, 0.155])
+    axa_t = fig.add_axes([0.595, 0.795, 0.385, 0.155])
+    axb_f = fig.add_axes([0.335, 0.165, 0.255, 0.560])
+    axb_t = fig.add_axes([0.595, 0.165, 0.385, 0.560])
 
     ylim_a = (-1.4, len(rows_a) + 0.15)
     ys = forest_rows(axa_f, rows_a, (0.80, 1.25), "", fs=5.9, ylim=ylim_a)
@@ -490,16 +494,16 @@ def fig5():
     S.panel(axa_f, "a", dx=-1.28, dy=1.05)
 
     ylim_b = (-2.2, len(rows_b) + 0.15)
-    ys = forest_rows(axb_f, rows_b, (0.40, 1.60), "Odds ratio for the rising-high class (95% CI)",
+    ys = forest_rows(axb_f, rows_b, (0.40, 1.60), "Odds ratio for the high-steep rising class (95% CI)",
                      fs=5.9, ylim=ylim_b)
     forest_text(axb_t, rows_b, ys, fs=5.9, bot=-2.2)
-    axb_f.set_title("Seven completed pre-specified analyses; item 9 not estimable", fontsize=6.5, loc="left", pad=5)
+    axb_f.set_title("Twelve completed sensitivity analyses; S9 not estimable", fontsize=6.5, loc="left", pad=5)
     S.panel(axb_f, "b", dx=-1.28, dy=1.03)
 
-    # continuous CES-D note (3)
+    # continuous CES-D note
     cont = s["S3_cont_cesd15"]
     fig.text(0.045, 0.070,
-             "(3) Post hoc continuous-outcome analysis, CES-D-10 at 2015 (\u03b2 per 10 points; not one of the nine pre-specified analyses):\n"
+             "Post hoc continuous-outcome analysis, CES-D-10 at 2015 (\u03b2 per 10 points; not one of the nine pre-specified analyses):\n"
              "Model 1 \u03b2 = %.2f (%.2f to %.2f), P %s;    Model 3 \u03b2 = %.2f (%.2f to %.2f), P = %.3f."
              % (cont["M1"]["b"], cont["M1"]["lo"], cont["M1"]["hi"],
                 ("< 0.001" if cont["M1"]["p"] < 0.001 else "= %.3f" % cont["M1"]["p"]),
