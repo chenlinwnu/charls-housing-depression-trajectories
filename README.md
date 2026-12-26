@@ -113,6 +113,8 @@ python 10_figures.py all                     # -> figures/Figure1–5.pdf/.png
 python 11_tables.py                          # -> tables/Tables_1-3.docx, source_data/*.xlsx
 ```
 
+`en_text.py` holds the English translation of every Chinese paragraph (keyed by paragraph index; `{S}` marks a citation superscript slot). `16_english_version.py` rebuilds `NatureCommunications论文英文版_1226K4主模型修订版.docx` from the verified Chinese revised manuscript `NatureCommunications论文中文底稿_1226K4主模型修订版.docx`, copying citation superscripts run by run and auditing every numeric token against the Chinese source; it refuses to pass unless the numeric multisets, superscript sequences, tables, figures and wording rules (direction, annual slopes, no pre-specified main model) all match.
+
 `12_fill_draft.py` is an internal helper that merges the numbers, figures and tables into the Chinese working manuscript; the manuscript template is not part of this repository and is not required to reproduce any result, table or figure.
 
 **Verification performed.** Re-running `upstream/00–03` and `01_build_master.py` in this repository reproduces the analysed cohort exactly (1,910; 1,855 with scores; 487/439/929) and regenerates `master2011.csv` byte-for-byte (MD5 `76af2cbf00641d3aaf1cef31f9511d5f`). Figure 5 and all downstream statistics draw on `results_inter.json`, `results_main2.json` and `results_sens_cohorts.json` so that the interaction and main models use the same covariate set (no anxiety proxy) and analytic sample (n = 1,852).
