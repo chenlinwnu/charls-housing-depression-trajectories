@@ -115,7 +115,7 @@ The key `k = ID[0:9] + ID[-2:]` harmonises the 11-digit 2011 identifier with the
 | `ID`, `householdID` | Identifiers |
 | `cesd11`, `cesd13`, `cesd15` | Observed CES-D-10 scores |
 | `env_level`, `env_score` | Baseline exposure |
-| `traj_class` | Modal class assignment (K = 4 free-proportion model: 1 = moderate-decreasing [reference], 2 = very-low stable-decreasing, 3 = high-rising, 4 = high-steep rising [primary contrast]) |
+| `traj_class` | Modal class assignment (K = 4 free-proportion model: 1 = moderate-decreasing [reference], 2 = very-low slowly decreasing, 3 = high-rising, 4 = high-steep rising [primary contrast]) |
 | `traj_prob` | Maximum posterior probability |
 | `p1`, `p2`, `p3`, `p4` | Posterior class probabilities (sum to 1; used for posterior-draw imputation and entropy/AvePP calculations) |
 

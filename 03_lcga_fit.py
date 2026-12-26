@@ -29,7 +29,7 @@ K_MAIN = 4
 LABELS = {
     1: dict(en="Moderate-decreasing", zh="中低起点下降类",
             short_en="Moderate-decreasing", short_zh="中低起点下降"),
-    2: dict(en="Very-low stable-decreasing", zh="极低起点平稳下降类",
+    2: dict(en="Very-low slowly decreasing", zh="极低起点缓慢下降类",
             short_en="Very-low decreasing", short_zh="极低起点缓降"),
     3: dict(en="High-rising", zh="较高起点上升类",
             short_en="High-rising", short_zh="较高起点上升"),

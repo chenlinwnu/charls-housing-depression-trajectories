@@ -21,7 +21,7 @@ BLACK = "#1A1A1A"
 
 # trajectory classes (K = 4 free-pi LCGA; consistent in every figure)
 C1 = BLUE       # moderate-decreasing (reference class)
-C2 = "#93A9B8"  # very-low stable-decreasing (blue-grey)
+C2 = "#93A9B8"  # very-low slowly decreasing (blue-grey)
 C3 = ORANGE     # high-rising
 C4 = VERMILLION  # high-steep rising (primary contrast class)
 CLS = [C1, C2, C3, C4]

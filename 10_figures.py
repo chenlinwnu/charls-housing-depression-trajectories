@@ -404,7 +404,7 @@ def fig4():
                          color=S.BLUE, marker="D"))
     rows.append(dict(label="", note="Alternative estimators (good vs poor)"))
     r = onc["M3"]["params"]["env_good_class4"]
-    rows.append(dict(label="One-step joint model, n = 1,841", est=r["OR"], lo=r["lo"], hi=r["hi"],
+    rows.append(dict(label="One-step joint model (exploratory), n = 1,841", est=r["OR"], lo=r["lo"], hi=r["hi"],
                      p=fmt_p(r["p"]), color=S.ORANGE))
     r = sc["env_good_class4"]
     rows.append(dict(label="Posterior-corrected, n = 1,852", est=r["OR"], lo=r["lo"], hi=r["hi"],

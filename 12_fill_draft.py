@@ -23,7 +23,7 @@ from docx.text.paragraph import Paragraph
 HERE = os.path.dirname(os.path.abspath(__file__))
 BASE = os.path.dirname(HERE)
 SRC = os.path.join(BASE, "NatureCommunications论文中文底稿.docx")
-DST = os.path.join(BASE, "NatureCommunications论文中文底稿_1226K4主模型版.docx")
+DST = os.path.join(BASE, "NatureCommunications论文中文底稿_1226K4主模型修订版.docx")
 sys.path.insert(0, HERE)
 import docxkit            # noqa: E402
 import importlib.util
@@ -43,11 +43,11 @@ ABSTRACT = (
     "尚缺乏前瞻队列证据。本研究利用中国健康与养老追踪调查（CHARLS）2011、2013 与 2015 年三波数据，"
     "以做饭燃料、饮用水与建筑结构三项家户指标构建百分制居住环境质量评分，在基线短睡（每晚不足 6 小时）"
     "且抑郁筛查未达阈值的 1,910 名中老年人中，以自由比例（free mixing proportions）线性潜类别增长模型识别抑郁症状转化轨迹，"
-    "并检验基线环境质量与轨迹归属的关联。模型估计四类轨迹：中低起点下降类 43.7%、极低起点平稳下降类 8.9%、"
+    "并检验基线环境质量与轨迹归属的关联。模型估计四类轨迹：中低起点下降类 43.7%、极低起点缓慢下降类 8.9%、"
     "较高起点上升类 35.3% 与较高起点快速上升类 12.1%（按最大后验概率指派分别为 999、146、596、169 人）；"
     "以中低起点下降类为参照，较高起点快速上升类模型预测 CES-D-10 由 6.26 升至 17.09，"
-    "在 2015 年可观测的该指派类参与者中 92.3%（131/142）达到 10 分阈值。与居住环境质量最好组相比，"
-    "最差组归入较高起点快速上升类的未调整比值比为 0.57（95% CI 0.39–0.85，P=0.005）；校正人口学变量与健康行为后"
+    "在 2015 年可观测的该指派类参与者中 92.3%（131/142）达到 10 分阈值。与居住环境质量最差组相比，"
+    "最好组归入较高起点快速上升类的未调整比值比为 0.58（95% CI 0.39–0.85，P=0.005）；校正人口学变量与健康行为后"
     "减弱且不显著（OR 0.87，95% CI 0.56–1.35，P=0.531；趋势检验 P=0.531），连续评分每升高 10 分的调整 OR 为 0.95"
     "（95% CI 0.89–1.02，P=0.166）。环境评分与性别、睡眠时长的交互均未检出（似然比检验 P=0.941 与 0.719）；"
     "十二项敏感性分析（含以自由比例 K=4 模型重拟合的三项切点队列）调整后 OR 为 0.46–1.11，均不显著；"
@@ -87,9 +87,9 @@ INTRO3 = (
 INTRO4 = (
     "在本研究中，我们利用 CHARLS 2011—2015 年三波数据{{17}}，在基线短睡且无显著抑郁症状的队列中刻画抑郁症状转化轨迹，"
     "并检验基线居住环境质量与轨迹归属的关联。在 1,910 名基线短睡且无显著抑郁症状的中老年人中，自由比例潜类别增长模型估计出"
-    "四类轨迹（模型估计份额：中低起点下降 43.7%、极低起点平稳下降 8.9%、较高起点上升 35.3%、较高起点快速上升 12.1%）；"
+    "四类轨迹（模型估计份额：中低起点下降 43.7%、极低起点缓慢下降 8.9%、较高起点上升 35.3%、较高起点快速上升 12.1%）；"
     "以中低起点下降类为参照，较高起点快速上升类在 2015 年可观测的该指派类参与者中 92.3%（131/142）达到 10 分阈值。"
-    "与居住环境质量最好组相比，最差组归入较高起点快速上升类的未调整 OR 为 0.57（95% CI 0.39–0.85），"
+    "与居住环境质量最差组相比，最好组归入较高起点快速上升类的未调整 OR 为 0.58（95% CI 0.39–0.85），"
     "校正人口学与健康行为后为 0.87（0.56–1.35，P=0.531），连续评分每 10 分的调整 OR 为 0.95（0.89–1.02，P=0.166）；"
     "环境与性别、睡眠时长的交互均未检出（似然比检验 P=0.941 与 0.719）；十二项敏感性分析（含以自由比例 K=4 模型"
     "重拟合的三项切点队列）调整后 OR 为 0.46–1.11，均不显著；第⑨项因 2011 年未对全队列询问助眠药物使用而无法执行。"
@@ -98,13 +98,13 @@ INTRO4 = (
 DISC1 = (
     "本研究在基线短睡且无显著抑郁症状的中老年队列中，以三波重复测量刻画抑郁症状转化轨迹，并检验基线居住环境质量"
     "与轨迹归属的关联。四类自由比例潜类别增长模型在 1,910 名参与者中估计出四类轨迹（模型估计份额）：中低起点下降类 43.7%"
-    "（按最大后验概率指派 999 人，占 52.3%），预测 CES-D-10 由 5.41 缓降至 4.18；极低起点平稳下降类 8.9%（146 人，7.6%），"
+    "（按最大后验概率指派 999 人，占 52.3%），预测 CES-D-10 由 5.41 缓降至 4.18；极低起点缓慢下降类 8.9%（146 人，7.6%），"
     "预测由 2.40 降至 1.69，两期预测均在阈值以下；较高起点上升类 35.3%（596 人，31.2%），预测由 6.10 升至 9.68，"
     "2015 年该指派类可观测者中 56.0%（270/482）已达 10 分阈值；较高起点快速上升类 12.1%（169 人，8.8%），其模型预测 "
     "CES-D-10 由 6.26 升至 17.09，2013 年该指派类可观测者中 72.1%（106/147）、2015 年 92.3%（131/142）达到 10 分阈值。"
-    "基线居住环境质量与较高起点快速上升类的关联在未调整时为 OR 0.57（95% CI 0.39–0.85），校正人口学与健康行为后减弱至 "
+    "与最差组相比，基线居住环境质量最好组归入较高起点快速上升类的未调整 OR 为 0.58（95% CI 0.39–0.85），校正人口学与健康行为后减弱至 "
     "0.87（0.56–1.35，P=0.531），连续评分每升高 10 分的调整 OR 为 0.95（0.89–1.02，P=0.166）；其余类别对参照类的对比"
-    "均不显著（较高起点上升类调整 OR 1.05，95% CI 0.79–1.38；极低起点平稳下降类 1.19，0.72–1.96）。"
+    "均不显著（较高起点上升类调整 OR 1.05，95% CI 0.79–1.38；极低起点缓慢下降类 1.19，0.72–1.96）。"
     "与同一数据中的横断面结果（环境评分每 10 分与抑郁症状检出 OR 0.90）相比，纵向关联在粗模型中方向一致但校正后不显著，"
     "提示横断面估计可能因暴露与结局同期测量而偏高，也可能混入社会经济地位与城乡差异的残余混杂；"
     "这并不否定居住环境与情绪健康的关联，而是提示在以轨迹为结局、且已校正教育与城乡后，其独立贡献有限。"
@@ -221,7 +221,10 @@ M_STAT2 = (
     "主要对比为较高起点快速上升类（class 4）对参照类；其余类别对参照类的对比完整保存于 Source Data。"
     "类别归属以最大后验概率指派，并报告各类 Entropy、AvePP、后验概率≥0.8 的比例及 2013、2015 年阈值跨越比例。"
     "分类误差处理另作两种并与主分析并列报告：其一为一步法联合模型（协变量与自由类别截距直接进入类别概率模型，"
-    "以经验证的 Python 实现拟合）；其二为以后验概率 100 次随机抽样填补（随机种子 20261223，Rubin 规则合并）的近似分类误差"
+    "以经验证的 Python 实现拟合）。该模型在纳入焦虑代理时，类别概率方程中焦虑条目对极低起点类与参照类形成准完全分离"
+    "（Hessian 51/51 为正但最小特征值仅约 2.3×10⁻⁸；趋势与连续评分设定各有一个非正特征值），Mplus 8.3 的一步法联合拟合亦未收敛至"
+    "稳定的非退化解（随机起点出现空类或仅含 3 人的边界类），故一步法结果仅作探索性数值估计，其标准误与置信区间仅作诊断参考，"
+    "不用于推断；其二为以后验概率 100 次随机抽样填补（随机种子 20261223，Rubin 规则合并）的近似分类误差"
     "校正——该法仅基于后验概率填补，不是 BCH 或 ML3 的正式实现，也未额外传播分类不确定性。以类别为因变量、环境分组为核心"
     "自变量拟合多项 Logistic 回归（参照结局为 class 1，参照暴露为环境差组），同时报告连续评分（每 10 分）与有序趋势"
     "（差→中→好 0/1/2），标准误按 householdID 聚类稳健。探索性交互检验纳入“性别×环境评分”与“环境评分×睡眠时长”"
@@ -272,7 +275,7 @@ DATA_AVAIL = (
 CODE_AVAIL = (
     "本研究使用的数据清洗、环境评分构建与模型拟合代码以 Python 3.8 编写，存放于公开仓库 "
     "https://github.com/chenlinwnu/charls-housing-depression-trajectories（MIT 许可，见 LICENSE）；与修订稿对应的"
-    "代码版本为 v1.2.0 标签。分析环境为 Python 3.8.8（NumPy 1.24.4、pandas 2.0.3、SciPy 1.10.1、statsmodels 0.14.1、"
+    "代码版本为 v1.2.1 标签。分析环境为 Python 3.8.8（NumPy 1.24.4、pandas 2.0.3、SciPy 1.10.1、statsmodels 0.14.1、"
     "matplotlib 3.7.5）；自由比例线性 LCGA 由自编 EM 算法实现，模型选择与 LMR-LRT/BLRT 在 Mplus 8.3（TYPE=MIXTURE，"
     "ESTIMATOR=MLR，TECH11/TECH14）中完成，并与 Python 实现交叉核对（|ΔLL|≤0.0004，最大后验指派一致）。该版本可复现"
     "队列与环境评分构建、横断面 Logistic、K=1—5 LCGA 拟合与模型选择、K=4 主模型后验概率、多项 Logistic、一步法联合模型"
@@ -324,14 +327,7 @@ DELETE_EXACT = {"Funding"}
 # ==========================================================================
 TEXT = {}
 
-TEXT["I1"] = (
-    "在本研究中，我们利用 CHARLS 2011—2015 年三波数据{{17}}，在基线短睡且无显著抑郁症状的队列中刻画抑郁症状转化轨迹，"
-    "并检验基线居住环境质量与轨迹归属的关联。在 1,910 名基线短睡且无显著抑郁症状的中老年人中，三波潜类别增长模型估计出"
-    "三类轨迹（模型估计份额：低位下降 34.4%、平稳维持 34.9%、快速上升 30.6%）；快速上升类在 2015 年可观测的该指派类"
-    "参与者中 83.4%（327/392）达到 10 分阈值。与居住环境质量最好组相比，最差组归入快速上升类的未调整 OR 为 1.70"
-    "（95% CI 1.28–2.26），校正人口学与健康行为后减弱为 1.25（0.90–1.72，P=0.185），连续评分每 10 分的调整 OR 为 0.94"
-    "（0.90–0.99）；环境与性别、睡眠时长的交互均未检出；九项预设敏感性分析中七项按原计划完成，点估计方向与主分析一致"
-    "（调整后 OR 0.53–0.90），但统计显著性不一致；第③项未完成，改做事后连续结局分析，第⑨项因 2011 年未对全队列询问助眠药物使用而无法执行。")
+TEXT["I1"] = INTRO4
 
 TEXT["R1"] = (
     "源人群为 2011 年基线受访者 17,596 人（S0）。按 S0→S1→S2→S3 顺序筛选：S0→S1 排除睡眠时长缺失或超出（0, 14] 小时者"
@@ -384,15 +380,15 @@ TEXT["R6"] = (
 )
 
 TEXT["R7"] = (
-    "最终 4 类模型的参数见表 2 与图 3：中低起点下降类（class 1，模型份额 43.7%，指派 999 人）截距 5.41（SE 0.15），"
-    "斜率 −0.309/2 年（SE 0.059，P<0.001），2011/2013/2015 年预测均值 5.41、4.80、4.18；极低起点平稳下降类"
-    "（class 2，8.9%，146 人）截距 2.40（0.21），斜率 −0.176（0.081，P=0.029），预测均值 2.40、2.04、1.69；"
-    "较高起点上升类（class 3，35.3%，596 人）截距 6.10（0.12），斜率 0.895（0.128，P<0.001），预测均值 6.10、7.89、9.68；"
-    "较高起点快速上升类（class 4，12.1%，169 人）截距 6.26（0.20），斜率 2.709（0.397，P<0.001），预测均值 6.26、11.67、17.09。"
+    "最终 4 类模型的参数见表 2 与图 3（时间负荷为 0、2、4 年，斜率均为每年变化）：中低起点下降类（class 1，模型份额 43.7%，指派 999 人）"
+    "截距 5.41（SE 0.15），斜率 −0.309/年（SE 0.059，P<0.001），2011/2013/2015 年预测均值 5.41、4.80、4.18；极低起点缓慢下降类"
+    "（class 2，8.9%，146 人）截距 2.40（0.21），斜率 −0.176/年（SE 0.081，P=0.029），预测均值 2.40、2.04、1.69；"
+    "较高起点上升类（class 3，35.3%，596 人）截距 6.10（0.12），斜率 0.895/年（SE 0.128，P<0.001），预测均值 6.10、7.89、9.68；"
+    "较高起点快速上升类（class 4，12.1%，169 人）截距 6.26（0.20），斜率 2.709/年（SE 0.397，P<0.001），预测均值 6.26、11.67、17.09。"
     "对应的实测均值依次为 5.30/4.98/3.97、2.16/1.87/1.25、5.84/9.32/9.91 与 6.02/13.65/18.10，与预测一致；"
     "类别命名依据上述最终预测均值、实测均值与阈值跨越比例确定，未沿用前期 3 类解的类别名称。2013 年较高起点上升类与"
     "较高起点快速上升类分别有 46.6%（224/481）与 72.1%（106/147）达到 10 分阈值，2015 年分别升至 56.0%（270/482）与"
-    " 92.3%（131/142）；中低起点下降类与极低起点平稳下降类 2015 年均为 0%（0/655 与 0/126）。分类质量方面，4 类解 "
+    " 92.3%（131/142）；中低起点下降类与极低起点缓慢下降类 2015 年均为 0%（0/655 与 0/126）。分类质量方面，4 类解 "
     "Entropy 为 0.556，总体平均后验概率 0.727，各类平均后验概率分别为 0.71、0.70、0.74 与 0.82，"
     "后验概率≥0.8 的比例分别为 36.4%、26.7%、46.6% 与 57.4%。"
 )
@@ -402,7 +398,9 @@ TEXT["R8"] = (
     "以后验概率多次抽样填补（100 次随机抽样，随机种子 20261223，Rubin 规则合并）校正后为 43.6%、9.0%、35.2%、12.2%，"
     "与模型估计的类别份额（43.7%/8.9%/35.3%/12.1%）接近。该处理为近似分类误差校正：仅利用后验概率作多重填补，"
     "不是 BCH 或 ML3 的正式实现，也未把分类不确定性完整传播至方差。校正后环境好对差归入较高起点快速上升类的 OR 为 "
-    "0.894（0.560–1.427，P=0.639）；一步法联合模型（协变量及自由类别截距进入类别概率模型，n=1,841）为 0.915（0.437–1.917，P=0.813）（表 3、图 4b）。"
+    "0.894（0.560–1.427，P=0.639）；一步法联合模型（协变量及自由类别截距进入类别概率模型，n=1,841）为 0.915（0.437–1.917，P=0.813），"
+    "但该模型在类别概率方程纳入焦虑代理后出现准完全分离（Hessian 虽 51/51 为正，最小特征值约 2.3×10⁻⁸），仅为探索性数值估计，"
+    "其置信区间仅作诊断参考（表 3、图 4b）。"
 )
 
 TEXT["R9"] = (
@@ -411,7 +409,7 @@ TEXT["R9"] = (
     "模型 2（n=1,853）为 0.845（0.546–1.309，P=0.451）与 0.877（0.554–1.390，P=0.578）；"
     "模型 3（n=1,852）为 0.868（0.558–1.351，P=0.531）与 0.878（0.551–1.398，P=0.583）；再纳入焦虑代理（n=1,841）为 "
     "0.881（0.563–1.378，P=0.579）。其他类别对参照类的对比均不显著：模型 3 中环境好组归入较高起点上升类的 OR 为 "
-    "1.048（0.794–1.383，P=0.740）、中档 1.073（0.792–1.453，P=0.651）；归入极低起点平稳下降类分别为 1.189"
+    "1.048（0.794–1.383，P=0.740）、中档 1.073（0.792–1.453，P=0.651）；归入极低起点缓慢下降类分别为 1.189"
     "（0.720–1.963，P=0.499）与 1.222（0.711–2.101，P=0.468）（完整对比见 Source Data）。可见粗关联主要反映环境差组"
     "较高的年龄与较低的教育构成，校正后明显减弱且不显著。"
 )
@@ -425,7 +423,8 @@ TEXT["R10"] = (
 
 TEXT["R11"] = (
     "按后验概率多次抽样填补校正分类误差后，环境好对差的 OR 为 0.894（0.560–1.427，P=0.639），点估计向无效值方向移动、"
-    "置信区间加宽；一步法联合模型为 0.915（0.437–1.917，P=0.813）。两种校正与主分析（0.868，0.558–1.351，P=0.531）方向一致、均不显著，"
+    "置信区间加宽；一步法联合模型为 0.915（0.437–1.917，P=0.813），但协方差近奇异（最小 Hessian 特征值约 2.3×10⁻⁸），"
+    "属探索性数值估计，区间仅作诊断参考。两种校正与主分析（0.868，0.558–1.351，P=0.531）方向一致、均不显著，"
     "说明调整后“不显著”的结论并非由分类误差造成；同时也提示分档点估计不稳定，只能作为方向性证据，不足以支持精确的效应量解读。"
 )
 
@@ -498,15 +497,16 @@ LEGENDS = {
         "sleep (OR 1.001, 95% CI 0.972\u20131.030; likelihood-ratio \u03c7\u00b2(1) = 0.003, P = 0.958)."),
     3: ("Fig. 3 | Latent-class growth trajectories of depressive symptoms over three waves (n = 1,910; K = 4 free-proportion model). "
         "a, Model-implied CES-D-10 trajectories (means with 95% confidence bands) for the four-class solution; percentages are "
-        "model-estimated class shares: moderate-decreasing (blue, 43.7%), very-low stable-decreasing (grey-blue, 8.9%), high-rising "
+        "model-estimated class shares: moderate-decreasing (blue, 43.7%), very-low slowly decreasing (grey-blue, 8.9%), high-rising "
         "(orange, 35.3%) and high-steep rising (vermillion, 12.1%). The dashed horizontal line marks the clinical screening threshold "
         "of 10 points. b, Individual observed trajectories (random subsample of up to 240 participants per class, thin lines) with the "
         "model-implied trajectories overlaid (bold lines); 450 and 505 participants missed the 2013 and 2015 assessments, respectively, "
         "and were retained through FIML. c, Distribution (box plots) of the posterior probability of the assigned class; boxes show the "
         "median and interquartile range, whiskers extend to 1.5 times the interquartile range, and diamonds mark the average posterior "
         "probability (0.71, 0.70, 0.74 and 0.82; overall 0.73). Classes were labelled from their final estimated intercepts, slopes and "
-        "predicted means: moderate-decreasing (intercept 5.41, slope \u22120.309 per 2 years), very-low stable-decreasing (2.40, "
-        "\u22120.176), high-rising (6.10, 0.895) and high-steep rising (6.26, 2.709)."),
+        "predicted means: moderate-decreasing (intercept 5.41, slope \u22120.309 per year), very-low slowly decreasing (2.40, "
+        "\u22120.176 per year), high-rising (6.10, 0.895 per year) and high-steep rising (6.26, 2.709 per year); temporal loadings "
+        "were 0, 2 and 4 years, so slopes are annual changes."),
 
     4: ("Fig. 4 | Association of residential environmental quality with trajectory-class membership (K = 4). "
         "a, Composition of the four trajectory classes (%) within each baseline environmental stratum (poor n = 487, middle n = 439, good "
@@ -515,7 +515,9 @@ LEGENDS = {
         "reference exposure. Model 1 is unadjusted; Model 2 adds demographic covariates and Model 3 health behaviours (Table 3). Rows "
         "labelled middle versus poor, trend per grade and per 10 points summarise the dose\u2013response information. Two alternative "
         "estimators address classification error of the latent classes: a one-step joint latent-class growth model with covariates and a "
-        "free class intercept in the class-probability model, and an approximate classification-error correction based on "
+        "free class intercept in the class-probability model, reported as an exploratory numerical estimate because its covariance was "
+        "near-singular (smallest Hessian eigenvalue \u22482.3\u00d710\u207b\u2078; its interval is diagnostic only), and an approximate "
+        "classification-error correction based on "
         "posterior-probability multiple imputation (100 random draws, seed 20261223, Rubin's rules). Contrasts for the other two classes "
         "versus class 1 are given in the Source Data and supplement. Standard errors are cluster-robust by household; the dashed line "
         "marks OR = 1."),

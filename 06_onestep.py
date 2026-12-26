@@ -44,6 +44,8 @@ def run(d, cols, label, init, n_starts=8, seed=20261226):
     p = Xcov.shape[1]
     se_g = se[3 * K:].reshape(K - 1, p)
     eig = np.linalg.eigvalsh(A)
+    if eig.min() <= 1e-4:
+        print("      WARNING: near-singular Hessian (min eigenvalue %.2g); CI diagnostic only" % eig.min())
     n_best = int(np.sum(lls >= lls.max() - 1e-4))
     out = {"n": int(len(d)), "ll": float(r["ll"]), "ll_top": sorted([float(x) for x in lls], reverse=True)[:10],
            "n_starts": int(n_starts + (1 if init is not None else 0)), "n_reached_best": n_best,

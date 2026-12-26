@@ -15,8 +15,8 @@
       "short_zh": "中低起点下降"
     },
     "2": {
-      "en": "Very-low stable-decreasing",
-      "zh": "极低起点平稳下降类",
+      "en": "Very-low slowly decreasing",
+      "zh": "极低起点缓慢下降类",
       "short_en": "Very-low decreasing",
       "short_zh": "极低起点缓降"
     },
@@ -355,8 +355,8 @@
     },
     {
       "g": 2,
-      "label": "Very-low stable-decreasing",
-      "label_zh": "极低起点平稳下降类",
+      "label": "Very-low slowly decreasing",
+      "label_zh": "极低起点缓慢下降类",
       "b0": 2.3965863930593247,
       "b1": -0.17626417582557147,
       "se_b0": 0.20460994111178638,
@@ -491,8 +491,8 @@
     },
     {
       "g": 2,
-      "label": "Very-low stable-decreasing",
-      "label_zh": "极低起点平稳下降类",
+      "label": "Very-low slowly decreasing",
+      "label_zh": "极低起点缓慢下降类",
       "n": 146,
       "share_assigned": 0.07643979057591622,
       "cesd11": 2.164383561643836,

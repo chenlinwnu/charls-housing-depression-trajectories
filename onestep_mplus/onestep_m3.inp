@@ -1,0 +1,38 @@
+TITLE: K=4 one-step joint LCGA + class-probability model (M3)
+DATA: FILE IS onestep_m3.dat;
+VARIABLE:
+  NAMES ARE y11 y13 y15 env_mid env_good age female edujun
+  eduhigh married urban smoke drink nchronic anx cluster;
+  USEVARIABLES ARE y11 y13 y15 env_mid env_good age female
+  edujun eduhigh married urban smoke drink nchronic anx;
+  CLASSES = c(4);
+  CLUSTER = cluster;
+  MISSING = ALL (-999);
+ANALYSIS:
+  TYPE = MIXTURE COMPLEX;
+  ESTIMATOR = MLR;
+  STARTS = 40 10;
+  STITERATIONS = 20;
+MODEL:
+  %OVERALL%
+  i s | y11@0 y13@2 y15@4;
+  i@0 s@0;
+  c#1 ON env_mid env_good age female edujun eduhigh
+  married urban smoke drink nchronic anx;
+  c#2 ON env_mid env_good age female edujun eduhigh
+  married urban smoke drink nchronic anx;
+  c#3 ON env_mid env_good age female edujun eduhigh
+  married urban smoke drink nchronic anx;
+  %c#1%
+  [i s];
+  y11 y13 y15 (1);
+  %c#2%
+  [i s];
+  y11 y13 y15 (2);
+  %c#3%
+  [i s];
+  y11 y13 y15 (3);
+  %c#4%
+  [i s];
+  y11 y13 y15 (4);
+OUTPUT: TECH1 TECH8;

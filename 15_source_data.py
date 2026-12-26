@@ -14,7 +14,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 SD = os.path.join(HERE, "source_data")
 os.makedirs(SD, exist_ok=True)
 
-CLS_LAB = {1: "Moderate-decreasing", 2: "Very-low stable-decreasing", 3: "High-rising", 4: "High-steep rising"}
+CLS_LAB = {1: "Moderate-decreasing", 2: "Very-low slowly decreasing", 3: "High-rising", 4: "High-steep rising"}
 
 
 def load(name):
@@ -168,7 +168,7 @@ def fig3():
         obs = [o for o in lc["obs"] if o["g"] == g][0]
         n_ass = int((tp["traj_class"] == g).sum())
         par.append(dict(Class=g, Label=CLS_LAB[g], Intercept=p["b0"], Intercept_SE=p["se_b0"],
-                        Intercept_P=p["p_b0"], Slope_per_2yr=p["b1"], Slope_SE=p["se_b1"], Slope_P=p["p_b1"],
+                        Intercept_P=p["p_b0"], Slope_per_year=p["b1"], Slope_SE=p["se_b1"], Slope_P=p["p_b1"],
                         Residual_variance=p["s2"],
                         Share_model_estimated=p["share"], Share_model_estimated_percent=100 * p["share"],
                         N_assigned_modal=n_ass, Share_assigned=obs["share_assigned"],
@@ -205,6 +205,11 @@ def fig3():
     pts = pd.DataFrame(pts)
     post = pd.DataFrame(post)
     cross = pd.DataFrame(cross)
+    notes = pd.DataFrame([
+        dict(Item="Slope_per_year", Note="Annual change in CES-D-10 per 1 year; temporal loadings t = 0, 2, 4 years (2011, 2013, 2015)."),
+        dict(Item="Intercept", Note="Model-predicted CES-D-10 at baseline (2011, t = 0)."),
+        dict(Item="Residual_variance", Note="Within-class residual variance (time-invariant within class, allowed to differ across classes)."),
+    ])
     path = os.path.join(SD, "Figure3_source_data.xlsx")
     fitdf = pd.DataFrame(lc["fit"])[["K", "LL", "AIC", "BIC", "aBIC", "entropy", "avepp", "min_share",
                                      "n_assigned", "VLMR_stat", "VLMR_p", "adjusted_LMR_stat",
@@ -216,11 +221,13 @@ def fig3():
         par.to_excel(xw, sheet_name="Class_parameters", index=False)
         cross.to_excel(xw, sheet_name="Threshold_crossing", index=False)
         fitdf.to_excel(xw, sheet_name="Model_selection_K1_K5", index=False)
+        notes.to_excel(xw, sheet_name="Notes", index=False)
     fmt_sheets(path, {"Panel_a_Trajectories": [8, 18, 8, 16, 10, 10, 10],
                       "Panel_c_Posterior": [9, 18, 10, 28, 10, 10, 10, 8, 8, 32],
                       "Class_parameters": [8, 18, 10, 10, 12, 12, 10, 10, 16, 20, 24, 15, 15, 28, 32],
                       "Threshold_crossing": [8, 18, 8, 10, 10, 16, 18, 20],
-                      "Model_selection_K1_K5": [6, 12, 12, 12, 12, 10, 10, 12, 16, 12, 12, 16, 16, 12, 12, 14, 16, 16, 14, 14]})
+                      "Model_selection_K1_K5": [6, 12, 12, 12, 12, 10, 10, 12, 16, 12, 12, 16, 16, 12, 12, 14, 16, 16, 14, 14],
+                      "Notes": [22, 110]})
     return path
 
 
@@ -233,7 +240,7 @@ def fig4():
     onc = load("results_onestep")
     rows = []
     for g_zh, g_en in [("差", "poor"), ("中", "middle"), ("好", "good")]:
-        tot = sum(lc["cross_env_class"][g_zh][str(c)] for c in (1, 2, 3))
+        tot = sum(lc["cross_env_class"][g_zh][str(c)] for c in (1, 2, 3, 4))
         for c in (1, 2, 3, 4):
             n = lc["cross_env_class"][g_zh][str(c)]
             rows.append(dict(Stratum=g_en, Stratum_n=tot, Class=c, Class_label=CLS_LAB[c], n=n,
@@ -261,7 +268,7 @@ def fig4():
     r = onc["M3"]["params"]["env_good_class4"]
     mod.append(dict(Outcome_contrast="High-steep rising vs moderate-decreasing", Exposure_contrast="good vs poor",
                     Model="M3", n=onc["M3"]["n"], OR=r["OR"], CI_low=r["lo"], CI_high=r["hi"], P_value=r["p"],
-                    Estimator="One-step joint LCGA (covariates in class-probability model)"))
+                    Estimator="One-step joint LCGA (exploratory numerical estimate; covariates in class-probability model; near-singular covariance, smallest Hessian eigenvalue ~2.3e-8; CI diagnostic only)"))
     r = m2["sens"]["S_corr"]["env_good_class4"]
     mod.append(dict(Outcome_contrast="High-steep rising vs moderate-decreasing", Exposure_contrast="good vs poor",
                     Model="M3", n=m2["sens"]["S_corr"]["n"], OR=r["OR"], CI_low=r["lo"], CI_high=r["hi"],
@@ -270,16 +277,16 @@ def fig4():
     # shares under the three assignment/correction schemes
     sh = pd.DataFrame([
         dict(Scheme="Model-estimated shares", Class=CLS_LAB[c], Percent=100 * lc["profile"][c - 1]["share"])
-        for c in (1, 2, 3)
+        for c in (1, 2, 3, 4)
     ] + [
         dict(Scheme="Modal assignment (n=1,910)", Class=CLS_LAB[c], Percent=100 * lc["obs"][c - 1]["share_assigned"])
-        for c in (1, 2, 3)
+        for c in (1, 2, 3, 4)
     ] + [
         dict(Scheme="Modal assignment, Model 3 sample (n=1,852)", Class=CLS_LAB[c],
-             Percent=100 * m2["sens"]["S_corr"]["hard_shares"][c - 1]) for c in (1, 2, 3)
+             Percent=100 * m2["sens"]["S_corr"]["hard_shares"][c - 1]) for c in (1, 2, 3, 4)
     ] + [
         dict(Scheme="Posterior-draw MI, Model 3 sample (n=1,852)", Class=CLS_LAB[c],
-             Percent=100 * m2["sens"]["S_corr"]["shares"][c - 1]) for c in (1, 2, 3)
+             Percent=100 * m2["sens"]["S_corr"]["shares"][c - 1]) for c in (1, 2, 3, 4)
     ])
     oth = []
     for key, lab in [("M1", "Model 1"), ("M2", "Model 2"), ("M3", "Model 3"), ("M3_anx", "Model 3 + anxiety proxy")]:

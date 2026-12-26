@@ -22,7 +22,7 @@ authors:
   - family-names: "Chen"
     given-names: "Li"
     affiliation: "西北师范大学心理学院，甘肃省行为与心理健康重点实验室"
-version: "1.2.0"
+version: "1.2.1"
 date-released: "2026-12-26"
 license: MIT
 keywords:

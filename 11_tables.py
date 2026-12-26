@@ -91,7 +91,7 @@ def table2_spec(nums):
               "1,973 valid draws). The Mplus solutions were reproduced by an independent Python implementation of the "
               "same free-proportion LCGA (all |\u0394LL| \u2264 0.0004; identical modal class assignment; "
               "relative entropy 0.556 and AvePP 0.727 for K = 4 in both). LMR and BLRT tests are not applicable to "
-              "K = 1 (shown as \u2014; not applicable). The four-class solution (bold) is the pre-specified main model. "
+              "K = 1 (shown as \u2014; not applicable). The four-class solution (bold) is the final selected main model. "
               "Model selection was a joint judgement rather than a uniform optimum: K = 3 was rejected by information "
               "criteria and by the K = 4 versus K = 3 VLMR/LMR/BLRT tests (P = 0.007 / 0.008 / <0.001); K = 5 had a "
               "nominally lower BIC (26,280.1 vs 26,285.8) and a significant BLRT (P = 0.008), but its VLMR and adjusted "
@@ -130,7 +130,7 @@ def table3_spec(nums):
     rows.append(row("", "Trend per grade", m["M3_trend"]["params"]["env_trend_class4"]))
     rows.append(row("", "Per 10 points", m["M3_cont"]["params"]["env10_class4"]))
     rows.append(dict(type="block", text="Alternative estimators of classification error, good vs poor"))
-    rows.append(row("", "One-step joint model (n = 1,841)", onc["M3"]["params"]["env_good_class4"]))
+    rows.append(row("", "One-step joint model, exploratory (n = 1,841)\u2020", onc["M3"]["params"]["env_good_class4"]))
     rows.append(row("", "Posterior-draw imputation (n = 1,852)", s["S_corr"]["env_good_class4"]))
     spec = dict(
         title=("Table 3 \u2002 Multinomial logistic regression of the high-steep rising trajectory class "
@@ -142,8 +142,8 @@ def table3_spec(nums):
         note=("Odds ratios (OR) with 95% confidence intervals (CI) from multinomial logistic regression of the "
               "K = 4 free-proportion latent-class trajectory assignment (modal class from the main model) on "
               "baseline environmental quality, with the moderate-decreasing class (class 1; the largest class, "
-              "43.7%) as the reference outcome, the high-steep rising class (class 4) as the pre-specified primary "
-              "contrast, and the poor stratum as the reference exposure. Contrasts for the very-low decreasing "
+              "43.7%) as the reference outcome, the high-steep rising class (class 4) as the primary "
+              "contrast in the selected four-class model, and the poor stratum as the reference exposure. Contrasts for the very-low decreasing "
               "class (class 2) and the high-rising class (class 3) versus class 1 are reported in the Source Data "
               "and supplement. Standard errors are cluster-robust by household. Model 2 adds age (continuous), sex, "
               "education (junior high, high school or above vs primary school or below), marital status and "
@@ -155,7 +155,11 @@ def table3_spec(nums):
               "class-probability model, and an approximate classification-error correction based on posterior-probability "
               "multiple imputation (100 random draws from the individual posterior probability vectors, seed "
               "20261223, combined with Rubin's rules); this is an approximation to, not an implementation of, the "
-              "BCH or ML3 method. Exact P values are shown; P < 0.001 is displayed as such."))
+              "BCH or ML3 method. \u2020 The one-step estimate is an exploratory numerical estimate: with the anxiety proxy in the "
+              "class-probability model the covariance was near-singular (smallest Hessian eigenvalue \u22482.3\u00d710\u207b\u2078; "
+              "the trend and continuous specifications each had one non-positive eigenvalue), and Mplus 8.3 one-step fits did not "
+              "converge to a stable non-degenerate solution; its interval is diagnostic only. Exact P values are shown; P < 0.001 "
+              "is displayed as such."))
     return spec
 
 
@@ -241,7 +245,7 @@ def main():
                     sd.append(dict(Model=lab, n=m[key]["n"], Exposure=x, Class="class%d" % j,
                                    OR=v["OR"], lo=v["lo"], hi=v["hi"], p=v["p"],
                                    Primary_contrast=(j == 4)))
-    sd += block_rows("One-step joint model", None, onc["M3"]["params"], onc["M3"]["n"])
+    sd += block_rows("One-step joint model (exploratory; near-singular covariance)", None, onc["M3"]["params"], onc["M3"]["n"])
     for x in ("env_mid", "env_good"):
         for j in (2, 3, 4):
             v = s["S_corr"]["%s_class%d" % (x, j)]
@@ -258,6 +262,7 @@ def main():
             dict(Item="Reference exposure", Value="poor environmental quality"),
             dict(Item="Class shares", Value="0.437 / 0.089 / 0.353 / 0.121"),
             dict(Item="Posterior-draw correction", Value="M=100 draws, seed 20261223, Rubin's rules"),
+            dict(Item="One-step model", Value="exploratory numerical estimate; near-singular covariance (smallest Hessian eigenvalue ~2.3e-8); CI diagnostic only; Mplus 8.3 one-step fits did not converge to a stable non-degenerate solution"),
         ]).to_excel(xw, sheet_name="Notes", index=False)
     print("saved source_data workbooks")
 

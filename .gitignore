@@ -40,3 +40,8 @@ lcga_model_selection/input_y1910.csv
 lcga_model_selection/lcga_data.dat
 lcga_model_selection/posterior_k*.csv
 lcga_model_selection/mplus_runs/lcga_data.dat
+
+# Mplus one-step diagnostics: individual-level inputs and verbose outputs are not redistributed
+onestep_mplus/*.dat
+onestep_mplus/*.out
+onestep_mplus/*.log

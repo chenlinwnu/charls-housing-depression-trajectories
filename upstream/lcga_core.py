@@ -365,6 +365,10 @@ def vcov_cluster(theta, Yf, mask, t, K, Xcov, clu, eps_score=1e-5, eps_hess=1e-4
     Gc = np.add.reduceat(Gs, start, axis=0)
     meat = Gc.T @ Gc
     evals, evecs = np.linalg.eigh(A)
+    if evals.min() <= 1e-6:
+        import warnings
+        warnings.warn("near-singular Hessian (min eigenvalue %.3g); covariance obtained by "
+                      "eigenvalue truncation; interpret standard errors diagnostically" % evals.min())
     inv_ev = np.where(evals > 1e-8, 1.0 / evals, 0.0)
     Ainv = (evecs * inv_ev) @ evecs.T
     V = Ainv @ meat @ Ainv
